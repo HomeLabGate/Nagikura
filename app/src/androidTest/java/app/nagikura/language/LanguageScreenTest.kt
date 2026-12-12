@@ -3,11 +3,13 @@
 package app.nagikura.language
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
 import app.nagikura.R
 import org.junit.Assert.assertTrue
@@ -20,20 +22,17 @@ class LanguageScreenTest {
 
     @Test
     fun languageOptionsMirrorInPersian() {
+        val language = mutableStateOf(AppLanguage.ENGLISH)
         composeRule.setContent {
             MaterialTheme {
-                LanguageScreen(selectedLanguage = AppLanguage.ENGLISH, onLanguageSelected = {})
+                LanguageScreen(language.value, onLanguageSelected = { language.value = it })
             }
         }
         val systemLtr = composeRule.onNodeWithTag("language_option_system").getBoundsInRoot()
         val persianLtr = composeRule.onNodeWithTag("language_option_fa").getBoundsInRoot()
         assertTrue(systemLtr.left < persianLtr.left)
 
-        composeRule.setContent {
-            MaterialTheme {
-                LanguageScreen(selectedLanguage = AppLanguage.PERSIAN, onLanguageSelected = {})
-            }
-        }
+        composeRule.onNodeWithTag("language_option_fa").performClick()
         val systemRtl = composeRule.onNodeWithTag("language_option_system").getBoundsInRoot()
         val persianRtl = composeRule.onNodeWithTag("language_option_fa").getBoundsInRoot()
         assertTrue(systemRtl.left > persianRtl.left)

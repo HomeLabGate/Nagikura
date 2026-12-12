@@ -3,8 +3,8 @@
 package app.nagikura.data.local
 
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteException
-import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import java.security.KeyStore
@@ -68,21 +68,31 @@ class NagikuraDatabaseTest {
         val header = context.getDatabasePath(databaseName).inputStream().use {
             it.readNBytes(SQLITE_HEADER.size)
         }
+        assertEquals(SQLITE_HEADER.size, header.size)
         assertFalse(SQLITE_HEADER.contentEquals(header))
 
-        val plainDatabase = Room.databaseBuilder(
-            context,
-            NagikuraDatabase::class.java,
-            databaseName,
-        ).build()
+        // Room can recreate a database that plain SQLite reports as corrupt.
+        // Probe read-only and leave the encrypted file untouched on failure.
         try {
-            runBlocking { plainDatabase.appMetadataDao().find(expected.name) }
+            SQLiteDatabase.openDatabase(
+                context.getDatabasePath(databaseName).path,
+                null,
+                SQLiteDatabase.OPEN_READONLY,
+                { /* Keep the file for the encrypted reopen below. */ },
+            ).use { plain ->
+                plain.rawQuery("SELECT count(*) FROM sqlite_master", null).use { it.moveToFirst() }
+            }
             fail("Opening an encrypted database without its key must fail")
         } catch (expectedException: SQLiteException) {
             // The framework SQLite opener cannot interpret SQLCipher's encrypted pages.
-        } finally {
-            plainDatabase.close()
         }
+
+        database = NagikuraDatabase.create(
+            context,
+            databaseName,
+            DatabaseKeyStore(context, preferencesName, keyAlias),
+        )
+        assertEquals(expected, runBlocking { database?.appMetadataDao()?.find(expected.name) })
     }
 
     companion object {
