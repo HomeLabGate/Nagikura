@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2026 Pourya FA -->
+<resources>
+    <string name="app_name">Nagikura</string>
+    <string name="language_setting_title">زبان</string>
+    <string name="language_system">سیستم</string>
+    <string name="language_english">انگلیسی</string>
+    <string name="language_persian">فارسی</string>
+    <string name="language_digit_preview">اعداد: %1$s</string>
+</resources>

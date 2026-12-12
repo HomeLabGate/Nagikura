@@ -45,7 +45,10 @@ ksp {
 
 dependencies {
     implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.activity.compose)
+    implementation(libs.activity.compose)
+    implementation(libs.lifecycle)
+    implementation(libs.datastore)
+    implementation(libs.coroutines)
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
@@ -53,7 +56,11 @@ dependencies {
     implementation(libs.room.ktx)
     implementation(libs.sqlcipher)
     ksp(libs.room.compiler)
+    debugImplementation(libs.compose.ui.test.manifest)
     testImplementation(libs.junit)
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.espresso.core)
 }

@@ -19,16 +19,11 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Install Android platform
-        if: hashFiles('gradlew') != ''
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" > /dev/null
       - uses: gradle/actions/setup-gradle@v4
-        if: hashFiles('gradlew') != ''
       - name: Build, unit tests and lint
-        run: |
-          if [ -x ./gradlew ]; then
-            ./gradlew :app:assembleDebug :app:lintDebug testDebugUnitTest
-          else
-            echo "No Gradle project yet (task 001 adds it); skipping build."
-          fi
+        run: ./gradlew :app:assembleDebug :app:lintDebug testDebugUnitTest
+      - name: Translation guard
+        run: python3 -I scripts/check-translations.py
       - name: Privacy guard
         run: scripts/check-private.sh

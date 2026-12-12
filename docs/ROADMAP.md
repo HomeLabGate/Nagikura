@@ -8,10 +8,10 @@ same PR that finishes the task. Milestones are done in order unless the owner sa
 
 Project skeleton, CI (build, unit tests, lint, privacy check), encrypted database, Persian/English + RTL, Jalali/Gregorian dates, design system (Kakehashi base, Liquid Glass themes, glass surfaces).
 
-- [ ] [001 Gradle skeleton and app shell](../tasks/001-gradle-skeleton.md)
+- [x] [001 Gradle skeleton and app shell](../tasks/001-gradle-skeleton.md)
 - [ ] [002 CI: build, unit tests, lint, privacy guard, secret scan](../tasks/002-ci.md)
 - [x] [003 Encrypted database (Room + SQLCipher)](../tasks/003-encrypted-database.md)
-- [ ] [004 Persian and English, RTL support](../tasks/004-i18n-rtl.md)
+- [x] [004 Persian and English, RTL support](../tasks/004-i18n-rtl.md)
 - [ ] [005 Jalali and Gregorian date utilities](../tasks/005-date-utilities.md)
 - [ ] [006 Theme tokens: Kakehashi base and Liquid Glass palettes](../tasks/006-theme-tokens.md)
 - [ ] [007 Theme engine and settings picker](../tasks/007-theme-engine-picker.md)
