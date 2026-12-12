@@ -39,3 +39,8 @@ scripts/check-private.sh
 - Decisions in `docs/DECISIONS.md` (propose changes in the PR)
 - `LICENSE`
 - Nagisumi and Kakehashi checkouts (read-only references)
+
+## Owner check
+
+- On the A54, check a reminder fires on time and after a reboot. Agents only open and cancel the
+  notification permission prompt; they never grant or deny it.

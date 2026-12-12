@@ -39,3 +39,7 @@ scripts/check-private.sh
 - Decisions in `docs/DECISIONS.md` (propose changes in the PR)
 - `LICENSE`
 - Nagisumi and Kakehashi checkouts (read-only references)
+
+## Owner check
+
+- On the A54, check fingerprint/face unlock and the PIN fallback.

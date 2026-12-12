@@ -28,6 +28,8 @@ in [tasks/](tasks/README.md). No code yet; M1 starts with the Gradle skeleton.
 | [docs/design/design-system.md](docs/design/design-system.md) | Kakehashi base design, Liquid Glass themes, Compose porting notes |
 | [docs/design/liquid_glass_color_palette_guide.pdf](docs/design/liquid_glass_color_palette_guide.pdf) | The owner's Liquid Glass color palette guide (theme source) |
 | [tasks/README.md](tasks/README.md) | How task files work |
+| [tasks/PROGRESS.md](tasks/PROGRESS.md) | Task checklist (the coding agent's state) |
+| [docs/KICKOFF_PROMPT.md](docs/KICKOFF_PROMPT.md) | Setup and prompt for Kimi in fcc-claude |
 
 ## Build
 

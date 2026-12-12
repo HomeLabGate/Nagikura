@@ -45,3 +45,8 @@ scripts/check-private.sh
 - Decisions in `docs/DECISIONS.md` (propose changes in the PR)
 - `LICENSE`
 - Nagisumi and Kakehashi checkouts (read-only references)
+
+## Owner check
+
+- On the A54, switch theme and appearance in settings and confirm the whole app changes at once
+  and survives a restart.

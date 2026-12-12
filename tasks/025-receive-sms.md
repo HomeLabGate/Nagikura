@@ -44,3 +44,8 @@ scripts/check-private.sh
 ## Notes
 
 - Permission prompts on the A54 are only opened and cancelled during testing by agents.
+
+## Owner check
+
+- On the A54, send a **synthetic** test SMS from a known sender and check a draft appears. The
+  owner grants the SMS permission; agents only open and cancel the prompt.

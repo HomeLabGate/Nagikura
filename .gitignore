@@ -54,7 +54,8 @@ __pycache__/
 *.log
 
 # AI agent and tool local config, credentials and logs (never commit)
-.claude/
+.claude/*
+!.claude/settings.json
 CLAUDE.local.md
 .aider*
 .cursor/

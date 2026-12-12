@@ -50,3 +50,8 @@ scripts/check-private.sh
 ## Notes
 
 - Do not add libraries that later tasks will add (Room, SQLCipher) unless needed to build.
+
+## Owner check
+
+- Install the debug APK on the A54 and open it (the owner or reviewer does this; agents may do it
+  only if the phone is connected, and must not change the HOME app).

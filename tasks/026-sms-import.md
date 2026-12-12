@@ -42,3 +42,8 @@ scripts/check-private.sh
 ## Notes
 
 - Permission prompts on the A54 are only opened and cancelled during testing by agents.
+
+## Owner check
+
+- On the A54, run the one-time import with the owner's permission and check drafts and
+  duplicates. Agents only open and cancel the prompt. Never copy real SMS into the repo.
