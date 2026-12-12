@@ -201,4 +201,16 @@
     <string name="payer">Paid by</string>
     <string name="you">You</string>
     <string name="sms_importing">Importing…</string>
+    <string name="report_currency">Report currency</string>
+    <string name="report_net_cash">Net cash flow</string>
+    <string name="report_net_hint">Income minus expenses. Transfers are excluded.</string>
+    <string name="report_month">%1$s %2$s</string>
+    <string name="report_month_summary">%1$s. Income: %2$s. Expenses: %3$s.</string>
+    <string name="report_month_hint">Select a month to see its totals. Months without activity are omitted.</string>
+    <string name="report_empty_period">No income or expenses in this period and currency.</string>
+    <string name="report_no_expenses">No expenses in this period.</string>
+    <string name="report_invalid_period">Enter a valid start and end date, with the start first.</string>
+    <string name="report_uncategorized">Uncategorized</string>
+    <string name="report_unknown_category">Unknown category</string>
+    <string name="report_unknown_account">Unknown account</string>
 </resources>

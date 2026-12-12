@@ -18,7 +18,7 @@ class ThemeGalleryTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun selectingThemeMarksItAndGalleryRendersBothAppearances() {
+    fun selectingThemeMarksItInDarkAppearance() {
         val selected = mutableStateOf(NkPalettes.default.id)
         composeRule.setContent {
             NkTheme(NkPalettes.byId(selected.value), Appearance.OLED_DARK) {
@@ -32,7 +32,10 @@ class ThemeGalleryTest {
         composeRule.onNodeWithTag("theme_emerald-capital").assertIsDisplayed()
         composeRule.onNodeWithTag("theme_obsidian-wealth").performScrollTo().performClick()
         assertEquals("obsidian-wealth", selected.value)
+    }
 
+    @Test
+    fun galleryRendersInLightAppearance() {
         composeRule.setContent {
             NkTheme(NkPalettes.default, Appearance.LIGHT) {
                 DesignGallery(mode = GlassMode.OPAQUE)

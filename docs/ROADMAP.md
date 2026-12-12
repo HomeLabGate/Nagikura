@@ -52,7 +52,8 @@ Debts, loans, installments, and splitting with friends (local contacts only, who
 
 ## M6 Reports and charts
 
-Reports and charts by month, category and account, per currency.
+Reports show period cash flow, a selectable month comparison, and category and account
+breakdowns in one currency at a time. Transfers do not count as income or expenses.
 
 - [x] [020 Report data by month, category and account](../tasks/020-reports-data.md)
 - [x] [021 Report charts](../tasks/021-charts.md)

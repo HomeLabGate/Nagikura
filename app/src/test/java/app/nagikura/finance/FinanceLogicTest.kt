@@ -273,6 +273,26 @@ class FinanceLogicTest {
     }
 
     @Test
+    fun `uncategorized expenses reconcile with period totals`() {
+        val date = LocalDate.of(2026, 12, 13)
+        val day = date.toEpochDay()
+        val transactions = listOf(
+            tx("EXPENSE", 400, date = date),
+            tx("EXPENSE", 100, category = null, date = date),
+            tx("EXPENSE", 20, date = date.minusDays(1)),
+            tx("EXPENSE", 200, currency = "USD", date = date),
+            tx("TRANSFER", 300, destination = 2, category = null, date = date),
+        )
+        val categories = FinanceLogic.reportByCategory(transactions, "IRR", day, day)
+        assertEquals(100L, categories[null])
+        val month = FinanceLogic.reportByMonth(
+            transactions, "IRR", AppCalendar.GREGORIAN, day, day,
+        ).single()
+        assertEquals(month.expense, categories.values.sum())
+        assertEquals(500L, month.expense)
+    }
+
+    @Test
     fun `money parsing and formatting per currency`() {
         assertEquals(12500L, Money.parseToMinor("۱۲,۵۰۰", "IRR"))
         assertEquals(1250L, Money.parseToMinor("12.50", "USD"))

@@ -201,4 +201,16 @@
     <string name="payer">پرداخت‌کننده</string>
     <string name="you">شما</string>
     <string name="sms_importing">در حال واردات…</string>
+    <string name="report_currency">ارز گزارش</string>
+    <string name="report_net_cash">خالص جریان پول</string>
+    <string name="report_net_hint">درآمد منهای هزینه. انتقال‌ها محاسبه نمی‌شوند.</string>
+    <string name="report_month">%1$s %2$s</string>
+    <string name="report_month_summary">%1$s. درآمد: %2$s. هزینه: %3$s.</string>
+    <string name="report_month_hint">برای دیدن مجموع‌ها، یک ماه را انتخاب کنید. ماه‌های بدون تراکنش نمایش داده نمی‌شوند.</string>
+    <string name="report_empty_period">در این بازه و ارز، درآمد یا هزینه‌ای ثبت نشده است.</string>
+    <string name="report_no_expenses">در این بازه هزینه‌ای ثبت نشده است.</string>
+    <string name="report_invalid_period">تاریخ شروع و پایان معتبر وارد کنید. تاریخ شروع باید زودتر باشد.</string>
+    <string name="report_uncategorized">بدون دسته‌بندی</string>
+    <string name="report_unknown_category">دسته‌بندی نامشخص</string>
+    <string name="report_unknown_account">حساب نامشخص</string>
 </resources>
