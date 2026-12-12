@@ -5,21 +5,35 @@
 > for your money. It is a sibling of Nagisumi (凪墨, "calm sea + black ink"), the owner's Android
 > launcher, and shares its 凪.
 
-**Nagikura is a personal finance app: money that doesn't stress you out.**
+**Nagikura is a personal finance app for Android: money that doesn't stress you out.**
+
+It is local-first: your data stays on your phone, in an encrypted database. It supports any
+currency, with each currency kept separate, and speaks Persian and English equally, with both the
+Jalali and Gregorian calendars.
 
 ## Status
 
-**Planning.** Features, platform and tech stack are being defined with the owner. No code yet.
+**Planning done, ready to build.** The owner's decisions are in [docs/DECISIONS.md](docs/DECISIONS.md)
+and the milestones M1 to M8 are in [docs/ROADMAP.md](docs/ROADMAP.md), with one task file per task
+in [tasks/](tasks/README.md). No code yet; M1 starts with the Gradle skeleton.
 
 ## Documents
 
 | File | What it covers |
 | --- | --- |
 | [AGENTS.md](AGENTS.md) | Rulebook for coding agents and contributors |
-| [docs/VISION.md](docs/VISION.md) | What Nagikura is (features under discussion) |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | Milestones (coming next) |
+| [docs/VISION.md](docs/VISION.md) | What Nagikura is, its features and principles |
+| [docs/ROADMAP.md](docs/ROADMAP.md) | Milestones M1 to M8 and their tasks |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Decision log |
+| [docs/design/design-system.md](docs/design/design-system.md) | Kakehashi base design, Liquid Glass themes, Compose porting notes |
+| [docs/design/liquid_glass_color_palette_guide.pdf](docs/design/liquid_glass_color_palette_guide.pdf) | The owner's Liquid Glass color palette guide (theme source) |
+| [tasks/README.md](tasks/README.md) | How task files work |
+
+## Build
+
+No code yet. After task 001, build with `./gradlew :app:assembleDebug` (JDK 17, Android SDK
+platform 37). See [AGENTS.md](AGENTS.md) section 3.
 
 ## License
 
-Not decided yet.
+GPL-3.0-or-later ([LICENSE](LICENSE)). Copyright (C) 2026 Pourya FA.

@@ -39,7 +39,7 @@ data/
 # Exports (never commit real financial data)
 exports/
 *.export.*
-*.csv
+# CSV files are ignored only under exports/ (see above), so synthetic test fixtures can be committed
 *.ofx
 *.qfx
 *.qif
