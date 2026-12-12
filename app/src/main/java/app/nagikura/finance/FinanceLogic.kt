@@ -277,12 +277,12 @@ object FinanceLogic {
         currency: String,
         fromEpochDay: Long,
         toEpochDay: Long,
-    ): Map<Long, Long> = transactions
+    ): Map<Long?, Long> = transactions
         .filter {
             it.currency == currency && it.dateEpochDay in fromEpochDay..toEpochDay &&
-                it.type == TransactionType.EXPENSE.name && it.categoryId != null
+                it.type == TransactionType.EXPENSE.name
         }
-        .groupBy { it.categoryId ?: 0L }
+        .groupBy { it.categoryId }
         .mapValues { (_, group) -> group.sumOf { it.amountMinor } }
 
     fun reportByAccount(
