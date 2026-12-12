@@ -21,7 +21,7 @@ finished task in the milestone's draft pull request body, not in commit messages
 
 - [x] 001 [Gradle skeleton and app shell](001-gradle-skeleton.md) — 2026-12-12 — unit tests
 - [~] 002 [CI: make the build checks mandatory](002-ci.md) (waiting for owner: CI green after GitHub billing is fixed)
-- [ ] 003 [Encrypted database (Room + SQLCipher)](003-encrypted-database.md)
+- [~] 003 [Encrypted database (Room + SQLCipher)](003-encrypted-database.md) (waiting for owner: run encrypted database instrumentation test on A54)
 - [ ] 004 [Persian and English, RTL support](004-i18n-rtl.md)
 - [ ] 005 [Jalali and Gregorian date utilities](005-date-utilities.md)
 - [ ] 006 [Theme tokens: Kakehashi base and Liquid Glass palettes](006-theme-tokens.md)

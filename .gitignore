@@ -34,7 +34,7 @@ service-account*.json
 *.sqlite
 *.sqlite3
 *.sqlite-*
-data/
+/data/
 
 # Exports (never commit real financial data)
 exports/
