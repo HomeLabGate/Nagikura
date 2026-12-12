@@ -1,7 +1,8 @@
 # Progress
 
-**Continuous mode (Kimi in fcc-claude only, AGENTS.md section 9a).** The agent works on the **first `- [ ]`
-line**, finishes it, then immediately continues with the next one without waiting for the owner. It stops
+**Milestone mode (Kimi in fcc-claude only, AGENTS.md section 9a).** On its milestone branch, the agent
+works on the **first `- [ ]` line**, finishes it, then immediately continues with the next one without
+waiting for the owner. Each milestone gets one draft pull request, which only the owner merges. It stops
 only at the end of a milestone, when blocked, when a push fails, or when the next task needs something
 from the owner. Other agents use branches and pull requests and tick the box in their PR.
 
@@ -13,7 +14,8 @@ a permission prompt, or confirming a proposed decision) are marked `- [~] NNN ti
 <what>)` after the agent has done its part (AGENTS.md section 9b). The agent skips them and goes on unless a
 later task depends on them. Owner phone checks listed under "Owner check" in a task file never block.
 
-The GitHub issue number equals the task number for tasks 001 to 029; commit messages say `Closes #NNN`.
+The GitHub issue number equals the task number for tasks 001 to 029. Kimi lists `Closes #NNN` for each
+finished task in the milestone's draft pull request body, not in commit messages.
 
 ## M1 Foundation
 
