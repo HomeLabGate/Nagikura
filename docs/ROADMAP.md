@@ -1,6 +1,6 @@
 # Roadmap
 
-Status: **planned, not started**. Eight milestones, M1 to M8, also created as GitHub milestones
+Status: **M1 in progress**. Eight milestones, M1 to M8, also created as GitHub milestones
 with one issue per task. Each task has a file in [tasks/](../tasks/README.md). Tick a box in the
 same PR that finishes the task. Milestones are done in order unless the owner says otherwise.
 
@@ -10,7 +10,7 @@ Project skeleton, CI (build, unit tests, lint, privacy check), encrypted databas
 
 - [ ] [001 Gradle skeleton and app shell](../tasks/001-gradle-skeleton.md)
 - [ ] [002 CI: build, unit tests, lint, privacy guard, secret scan](../tasks/002-ci.md)
-- [ ] [003 Encrypted database (Room + SQLCipher)](../tasks/003-encrypted-database.md)
+- [x] [003 Encrypted database (Room + SQLCipher)](../tasks/003-encrypted-database.md)
 - [ ] [004 Persian and English, RTL support](../tasks/004-i18n-rtl.md)
 - [ ] [005 Jalali and Gregorian date utilities](../tasks/005-date-utilities.md)
 - [ ] [006 Theme tokens: Kakehashi base and Liquid Glass palettes](../tasks/006-theme-tokens.md)

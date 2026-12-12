@@ -10,8 +10,18 @@ the Apache License 2.0.
 
 ## AndroidX and Jetpack Compose
 
-AndroidX Core, Activity Compose, Jetpack Compose UI and Material 3 are distributed under the Apache
-License 2.0.
+AndroidX Core, Activity Compose, Jetpack Compose UI, Material 3 and AndroidX Test are distributed
+under the Apache License 2.0.
+
+## AndroidX Room and KSP
+
+Room provides the local database and KSP runs its build-time code generator. Both are distributed
+under the Apache License 2.0.
+
+## SQLCipher for Android
+
+SQLCipher for Android provides database encryption and is distributed under the BSD 3-Clause
+License. Its copyright and license text are available from the upstream project and Maven artifact.
 
 ## JUnit 4
 
