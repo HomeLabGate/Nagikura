@@ -15,6 +15,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.viewmodel.compose.viewModel
+import app.nagikura.date.AppCalendar
+import app.nagikura.date.CalendarViewModel
+import app.nagikura.date.CalendarViewModelFactory
 import app.nagikura.language.AppLanguage
 import app.nagikura.language.LanguageScreen
 import app.nagikura.language.LanguageViewModel
@@ -23,15 +26,28 @@ import app.nagikura.language.LanguageViewModelFactory
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val repository = (application as NagikuraApplication).container.languageRepository
+        val container = (application as NagikuraApplication).container
+        val systemLocales = List(resources.configuration.locales.size()) { index ->
+            resources.configuration.locales[index]
+        }
         setContent {
             val languageViewModel: LanguageViewModel = viewModel(
-                factory = LanguageViewModelFactory(repository),
+                factory = LanguageViewModelFactory(container.languageRepository),
+            )
+            val calendarViewModel: CalendarViewModel = viewModel(
+                factory = CalendarViewModelFactory(
+                    container.calendarRepository,
+                    languageViewModel.language,
+                    systemLocales,
+                ),
             )
             val selectedLanguage by languageViewModel.language.collectAsState()
+            val selectedCalendar by calendarViewModel.calendar.collectAsState()
             NagikuraApp(
                 selectedLanguage = selectedLanguage,
                 onLanguageSelected = languageViewModel::selectLanguage,
+                selectedCalendar = selectedCalendar,
+                onCalendarSelected = calendarViewModel::selectCalendar,
             )
         }
     }
@@ -41,6 +57,8 @@ class MainActivity : ComponentActivity() {
 private fun NagikuraApp(
     selectedLanguage: AppLanguage,
     onLanguageSelected: (AppLanguage) -> Unit,
+    selectedCalendar: AppCalendar,
+    onCalendarSelected: (AppCalendar) -> Unit,
 ) {
     MaterialTheme(
         colorScheme = darkColorScheme(
@@ -54,6 +72,8 @@ private fun NagikuraApp(
             LanguageScreen(
                 selectedLanguage = selectedLanguage,
                 onLanguageSelected = onLanguageSelected,
+                selectedCalendar = selectedCalendar,
+                onCalendarSelected = onCalendarSelected,
             )
         }
     }

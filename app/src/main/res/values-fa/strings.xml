@@ -8,4 +8,8 @@
     <string name="language_english">انگلیسی</string>
     <string name="language_persian">فارسی</string>
     <string name="language_digit_preview">اعداد: %1$s</string>
+    <string name="calendar_setting_title">تقویم</string>
+    <string name="calendar_jalali">جلالی</string>
+    <string name="calendar_gregorian">میلادی</string>
+    <string name="calendar_date_preview">امروز: %1$s</string>
 </resources>

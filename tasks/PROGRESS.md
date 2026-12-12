@@ -25,7 +25,7 @@ finished task in the milestone's draft pull request body, not in commit messages
   — 2026-12-13 — unit tests. Database instrumentation passed on the A54 (API 37).
 - [x] 004 [Persian and English, RTL support](004-i18n-rtl.md) — 2026-12-13 — unit tests
   A54 live language switching, digits and layout direction passed in both languages.
-- [ ] 005 [Jalali and Gregorian date utilities](005-date-utilities.md)
+- [x] 005 [Jalali and Gregorian date utilities](005-date-utilities.md) — 2026-12-13 — unit tests
 - [ ] 006 [Theme tokens: Kakehashi base and Liquid Glass palettes](006-theme-tokens.md)
 - [ ] 007 [Theme engine and settings picker](007-theme-engine-picker.md)
 - [ ] 008 [Glass surface components](008-glass-surfaces.md)

@@ -12,7 +12,7 @@ Project skeleton, CI (build, unit tests, lint, privacy check), encrypted databas
 - [ ] [002 CI: build, unit tests, lint, privacy guard, secret scan](../tasks/002-ci.md)
 - [x] [003 Encrypted database (Room + SQLCipher)](../tasks/003-encrypted-database.md)
 - [x] [004 Persian and English, RTL support](../tasks/004-i18n-rtl.md)
-- [ ] [005 Jalali and Gregorian date utilities](../tasks/005-date-utilities.md)
+- [x] [005 Jalali and Gregorian date utilities](../tasks/005-date-utilities.md)
 - [ ] [006 Theme tokens: Kakehashi base and Liquid Glass palettes](../tasks/006-theme-tokens.md)
 - [ ] [007 Theme engine and settings picker](../tasks/007-theme-engine-picker.md)
 - [ ] [008 Glass surface components](../tasks/008-glass-surfaces.md)

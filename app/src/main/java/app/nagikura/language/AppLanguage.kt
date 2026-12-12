@@ -16,6 +16,12 @@ enum class AppLanguage(val storedValue: String, val localeTag: String?) {
         PERSIAN -> true
     }
 
+    fun usesPersian(systemLocales: List<Locale>): Boolean = when (this) {
+        SYSTEM -> systemLocales.firstOrNull()?.language == PERSIAN_LOCALE.language
+        ENGLISH -> false
+        PERSIAN -> true
+    }
+
     fun localizeDigits(text: String, systemLocales: List<Locale>): String {
         val language = when (this) {
             SYSTEM -> systemLocales.firstOrNull()?.language

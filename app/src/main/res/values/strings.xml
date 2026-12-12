@@ -8,4 +8,8 @@
     <string name="language_english">English</string>
     <string name="language_persian">Persian</string>
     <string name="language_digit_preview">Digits: %1$s</string>
+    <string name="calendar_setting_title">Calendar</string>
+    <string name="calendar_jalali">Jalali</string>
+    <string name="calendar_gregorian">Gregorian</string>
+    <string name="calendar_date_preview">Today: %1$s</string>
 </resources>
