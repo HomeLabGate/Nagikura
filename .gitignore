@@ -44,6 +44,16 @@ exports/
 *.qfx
 *.qif
 
+# Android and Gradle
+.gradle/
+local.properties
+.kotlin/
+*.apk
+*.aab
+*.jks
+*.keystore
+keystore.properties
+
 # Build output (generic)
 build/
 dist/
