@@ -1,0 +1,162 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Pourya FA
+package app.nagikura.design
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+/**
+ * Glass choice: manual translucent fills with hairline borders (no blur library).
+ * Compose blur only blurs a composable's own content, and a backdrop-capture library
+ * is not worth a dependency for navigation chrome; the guide's glass fills over the
+ * true-black or soft background read the same, and fallback is the opaque surface.
+ */
+enum class GlassMode { GLASS, OPAQUE }
+
+fun glassMode(
+    reducedTransparency: Boolean,
+    batterySaver: Boolean,
+    blurAvailable: Boolean = true,
+): GlassMode = if (reducedTransparency || batterySaver || !blurAvailable) {
+    GlassMode.OPAQUE
+} else {
+    GlassMode.GLASS
+}
+
+@Composable
+fun Modifier.glassSurface(
+    mode: GlassMode,
+    radius: Int = NkSpacing.cardRadius,
+    strong: Boolean = false,
+): Modifier {
+    val tokens = LocalNkTokens.current
+    val shape = RoundedCornerShape(radius.dp)
+    val fill = when {
+        mode == GlassMode.OPAQUE -> tokens.surface
+        strong -> tokens.glassFillStrong
+        else -> tokens.glassFill
+    }
+    return this
+        .clip(shape)
+        .background(fill)
+        .border(1.dp, tokens.glassBorder, shape)
+}
+
+/** Glass is only for navigation, floating controls, menus and overlays. */
+@Composable
+fun NkGlassTopBar(
+    title: String,
+    mode: GlassMode,
+    modifier: Modifier = Modifier,
+    actions: @Composable RowScope.() -> Unit = {},
+) {
+    val tokens = LocalNkTokens.current
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .glassSurface(mode, radius = 0)
+            .padding(horizontal = NkSpacing.screenHorizontal.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        Text(
+            text = title,
+            color = tokens.textPrimary,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.weight(1f),
+        )
+        actions()
+    }
+}
+
+data class DockItem(val id: String, val label: String)
+
+@Composable
+fun NkGlassDock(
+    items: List<DockItem>,
+    selectedId: String,
+    mode: GlassMode,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val tokens = LocalNkTokens.current
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .glassSurface(mode, radius = NkSpacing.dockRadius, strong = true)
+            .padding(6.dp)
+            .testTag("glass_dock"),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        items.forEach { item ->
+            val selected = item.id == selectedId
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .defaultMinSize(minHeight = NkSpacing.minTouchTarget.dp)
+                    .clip(RoundedCornerShape(27.dp))
+                    .background(if (selected) tokens.highlight else Color.Transparent)
+                    .clickable(role = Role.Tab) { onSelect(item.id) }
+                    .testTag("dock_${item.id}"),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = item.label,
+                    color = if (selected) tokens.primary else tokens.textSecondary,
+                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                    fontSize = NkTypeScale.caption.sp,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+fun NkGlassPanel(
+    mode: GlassMode,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Box(
+        modifier = modifier
+            .glassSurface(mode, strong = true)
+            .padding(16.dp),
+    ) { content() }
+}
+
+/** Frosted surface for dialogs and sheets. */
+@Composable
+fun NkGlassDialogSurface(
+    mode: GlassMode,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Column(
+        modifier = modifier
+            .glassSurface(mode, strong = true)
+            .padding(20.dp),
+    ) { content() }
+}

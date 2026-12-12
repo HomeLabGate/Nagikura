@@ -4,14 +4,34 @@ package app.nagikura.data.local
 
 import android.content.Context
 import androidx.annotation.WorkerThread
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
 
-@Database(entities = [AppMetadataEntity::class], version = 1, exportSchema = true)
+@Database(
+    entities = [
+        AppMetadataEntity::class,
+        AccountEntity::class,
+        CategoryEntity::class,
+        TransactionEntity::class,
+        BudgetEntity::class,
+        RecurringEntity::class,
+        GoalEntity::class,
+        DebtEntity::class,
+        PersonEntity::class,
+        SplitExpenseEntity::class,
+        SplitShareEntity::class,
+        SmsDraftEntity::class,
+    ],
+    version = 2,
+    exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 abstract class NagikuraDatabase : RoomDatabase() {
     abstract fun appMetadataDao(): AppMetadataDao
+    abstract fun financeDao(): FinanceDao
 
     companion object {
         private const val DATABASE_NAME = "nagikura.db"
