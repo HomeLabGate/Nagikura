@@ -27,6 +27,7 @@ finished task in the milestone's draft pull request body, not in commit messages
 - [ ] 006 [Theme tokens: Kakehashi base and Liquid Glass palettes](006-theme-tokens.md)
 - [ ] 007 [Theme engine and settings picker](007-theme-engine-picker.md)
 - [ ] 008 [Glass surface components](008-glass-surfaces.md)
+- [ ] 030 [Branded intro screen with the calligraphy](030-branded-intro.md)
 
 ## M2 Accounts and transactions
 
