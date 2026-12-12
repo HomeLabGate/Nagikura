@@ -1,0 +1,71 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.idea/
+*.iml
+.vscode/
+.fleet/
+*.swp
+*~
+
+# Environment and secrets (never commit)
+.env
+.env.*
+!.env.example
+*.env
+secrets.*
+*.secret
+*.key
+*.pem
+*.p12
+*.pfx
+credentials*.json
+service-account*.json
+
+# Private-detail patterns for scripts/check-private.sh (local only, never commit)
+.private-patterns
+
+# Databases and data (never commit real financial data)
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+data/
+
+# Exports (never commit real financial data)
+exports/
+*.export.*
+*.csv
+*.ofx
+*.qfx
+*.qif
+
+# Build output (generic)
+build/
+dist/
+out/
+coverage/
+node_modules/
+__pycache__/
+*.log
+
+# AI agent and tool local config, credentials and logs (never commit)
+.claude/
+CLAUDE.local.md
+.aider*
+.cursor/
+.continue/
+.codeium/
+.windsurf/
+.gemini/
+.codex/
+.jules/
+.kimi/
+.agent-logs/
+*.agent.log
+agent-*.log
+.mcp.local.json
