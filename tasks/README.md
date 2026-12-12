@@ -3,9 +3,10 @@
 One file per task, in the order below. Each task is one pull request, near the ~600 changed-line
 budget, and has a matching GitHub issue in its milestone.
 
-**Kimi in fcc-claude** works straight on `main` in continuous mode and ticks [PROGRESS.md](PROGRESS.md):
-see AGENTS.md section 9a and [docs/KICKOFF_PROMPT.md](../docs/KICKOFF_PROMPT.md). **Every other agent**
-uses a branch and a pull request:
+**Kimi in fcc-claude** works on one branch per milestone, opens one draft pull request per milestone
+(merged by the owner) and ticks [PROGRESS.md](PROGRESS.md): see AGENTS.md section 9a and
+[docs/KICKOFF_PROMPT.md](../docs/KICKOFF_PROMPT.md). **Every other agent** uses a branch and a pull
+request:
 
 How to work on a task: read `AGENTS.md`, this task file and its issue, branch
 `agent/<agent>/<topic>` from the latest `origin/main`, do the scope, run the verify commands, open

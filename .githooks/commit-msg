@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# commit-msg hook for Nagikura.
+# 1. Removes AI/tool attribution from the commit message: "Co-authored-by:" trailers (any case),
+#    "Generated with [Claude Code]" / "Generated with ..." lines, lines with the robot emoji,
+#    and any line that mentions Claude, Anthropic or noreply@anthropic.com.
+# 2. Refuses the commit if its author or committer is not the repository's configured
+#    user.name / user.email, so only the owner appears on commits.
+# Install with: scripts/install-hooks.sh
+set -euo pipefail
+msg="$1"
+
+tmp="$(mktemp)"
+trap 'rm -f "$tmp"' EXIT
+grep -v -i -E '^[[:space:]]*co-authored-by:' "$msg" \
+  | grep -v -i -E 'generated (with|by)' \
+  | grep -v -F $'\xf0\x9f\xa4\x96' \
+  | grep -v -i -E 'claude|anthropic' \
+  > "$tmp" || true
+awk '{lines[NR]=$0} END{last=NR; while(last>0 && lines[last] ~ /^[[:space:]]*$/) last--; for(i=1;i<=last;i++) print lines[i]}' "$tmp" > "$msg"
+
+want_name="$(git config user.name || true)"
+want_email="$(git config user.email || true)"
+if [ -z "$want_name" ] || [ -z "$want_email" ]; then
+  echo "commit-msg: user.name / user.email are not configured; refusing the commit." >&2
+  exit 1
+fi
+
+# "Name <email> 1700000000 +0330"
+author="$(git var GIT_AUTHOR_IDENT)"
+committer="$(git var GIT_COMMITTER_IDENT)"
+a_name="${author%% <*}"; a_email="${author#*<}"; a_email="${a_email%%>*}"
+c_name="${committer%% <*}"; c_email="${committer#*<}"; c_email="${c_email%%>*}"
+
+if [ "$a_name" != "$want_name" ] || [ "$a_email" != "$want_email" ] \
+   || [ "$c_name" != "$want_name" ] || [ "$c_email" != "$want_email" ]; then
+  echo "commit-msg: author or committer is not the repository owner identity; refusing the commit." >&2
+  echo "  expected:  $want_name <$want_email>" >&2
+  echo "  author:    $a_name <$a_email>" >&2
+  echo "  committer: $c_name <$c_email>" >&2
+  exit 1
+fi
+exit 0
