@@ -13,7 +13,7 @@ a permission prompt, or confirming a proposed decision) are marked `- [~] NNN ti
 <what>)` after the agent has done its part (AGENTS.md section 9b). The agent skips them and goes on unless a
 later task depends on them. Owner phone checks listed under "Owner check" in a task file never block.
 
-The GitHub issue number equals the task number for tasks 001 to 029; commit messages say `Closes #NNN`.
+The GitHub issue number equals the task number for tasks 001 to 029; commit messages say `Closes #NNN`. Task 030 has no issue yet: leave out the `Closes` line for it.
 
 ## M1 Foundation
 
@@ -25,6 +25,7 @@ The GitHub issue number equals the task number for tasks 001 to 029; commit mess
 - [ ] 006 [Theme tokens: Kakehashi base and Liquid Glass palettes](006-theme-tokens.md)
 - [ ] 007 [Theme engine and settings picker](007-theme-engine-picker.md)
 - [ ] 008 [Glass surface components](008-glass-surfaces.md)
+- [ ] 030 [Branded intro screen with the calligraphy](030-branded-intro.md)
 
 ## M2 Accounts and transactions
 

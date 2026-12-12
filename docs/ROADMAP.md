@@ -16,6 +16,7 @@ Project skeleton, CI (build, unit tests, lint, privacy check), encrypted databas
 - [ ] [006 Theme tokens: Kakehashi base and Liquid Glass palettes](../tasks/006-theme-tokens.md)
 - [ ] [007 Theme engine and settings picker](../tasks/007-theme-engine-picker.md)
 - [ ] [008 Glass surface components](../tasks/008-glass-surfaces.md)
+- [ ] [030 Branded intro screen with the calligraphy](../tasks/030-branded-intro.md)
 
 ## M2 Accounts and transactions
 

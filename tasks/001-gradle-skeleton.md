@@ -20,12 +20,15 @@ Create the Android project so an empty Nagikura app builds and starts on the A54
 - `MainActivity` showing the app name on a black background; `AndroidManifest.xml` with `android:allowBackup="false"` and no INTERNET permission.
 - Add Android/Gradle entries to `.gitignore` (`local.properties`, `.kotlin/`, `*.apk`, `*.aab`, keystores) and SPDX headers.
 - Add a placeholder `THIRD_PARTY_NOTICES.md`.
+- Brand resources: copy the contents of `docs/brand/android-res/` into `app/src/main/res/` unchanged (adaptive launcher icon with monochrome layer, plus the calligraphy drawable). In the manifest set `android:icon="@mipmap/ic_launcher"` and `android:roundIcon="@mipmap/ic_launcher_round"`.
+- Splash theme: in `res/values/themes.xml` set `android:windowSplashScreenBackground` to black and `android:windowSplashScreenAnimatedIcon` to `@drawable/ic_launcher_foreground` (native attributes, no library at minSdk 33). The calligraphy intro is task 030, not this task.
 
 ## Acceptance criteria
 
 - [ ] `./gradlew :app:assembleDebug` succeeds.
 - [ ] The debug APK installs and opens on the A54 (owner or reviewer check).
 - [ ] The merged manifest has no INTERNET permission.
+- [ ] The launcher icon shows the Nagikura icon (round and square masks), and the themed icon works on Android 13+.
 - [ ] Every new source file has the SPDX header.
 
 ## Tests
