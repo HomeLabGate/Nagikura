@@ -2,22 +2,23 @@
 
 Source tested: `2ffd89c` (milestone draft PR #32).
 
-| Check | Result |
-| --- | --- |
-| Debug APK and instrumentation APK | Gradle assembly checks passed. |
-| JVM tests | Last recorded result: 9 passed, 0 failures; the local rerun reused those results. |
-| Android lint | Passed: 0 errors, 18 warnings. |
-| Repository privacy check | Passed. |
-| Device tests | Not run. The wireless-debugging service was discoverable, but the connection timed out on both attempts. No APK was installed and no device result was collected. |
+- Laptop: debug app and instrumentation APK built; 9 JVM tests passed; lint
+  passed with 0 errors and 18 warnings; privacy check passed.
+- USB device check (Galaxy A54, Android API 37): both debug APKs installed
+  successfully and the app's Language screen opened. Live language switching
+  was not verified; the original selection could not be confirmed.
+- Device instrumentation: **3 tests ran, 3 failed**.
 
-Tasks 003 and 004 remain unverified on a device. Task 005 depends on 004.
-The RTL test `languageOptionsMirrorInPersian` calls Compose `setContent`
-twice; it should toggle language state in one composition or use separate
-tests. This was found by source inspection, not by a device test.
+| Task | Test | Observed failure |
+| --- | --- | --- |
+| 003 | `encryptedDatabasePersistsAndRejectsPlainSQLiteAccess` | `UnsatisfiedLinkError` for SQLCipher's `SQLiteConnection.nativeOpen`. The APK contains the arm64 library, but the source has no explicit SQLCipher native-library load. Verify initialization before the first database open. |
+| 004 | `persianDigitPreviewIsRendered` and `languageOptionsMirrorInPersian` | Both stopped in Espresso's idle check with `NoSuchMethodException: InputManager.getInstance`, before their UI assertions. The test APK resolves `espresso-core:3.5.0`. Investigate compatibility with API 37. |
 
-Once an authorized test device is connected, run
-`./gradlew :app:connectedDebugAndroidTest`. Check the RTL chip order,
-Persian-digit preview, and encrypted database persistence and rejection
-by plain SQLite. Also switch English and Persian in the app and verify
-that both the text and layout update. Do not mark either task verified
-until the relevant checks pass.
+Separately, source inspection shows that `languageOptionsMirrorInPersian`
+calls Compose `setContent` twice. Use one composition with mutable language
+state, or separate tests. The Espresso failure preceded this check.
+
+After fixing the blockers, rerun `./gradlew :app:connectedDebugAndroidTest`
+on an authorized device and manually verify that switching between English
+and Persian updates both the text and layout. Keep tasks 003 and 004
+unverified until their checks pass. Task 005 depends on 004.
