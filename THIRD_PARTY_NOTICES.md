@@ -11,7 +11,7 @@ the Apache License 2.0.
 ## AndroidX and Jetpack Compose
 
 AndroidX Core, Activity Compose, Jetpack Compose UI and UI Test, Material 3, Lifecycle, DataStore
-and AndroidX Test are distributed under the Apache License 2.0.
+and AndroidX Test (including Espresso) are distributed under the Apache License 2.0.
 
 ## Kotlin Coroutines
 

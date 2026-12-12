@@ -21,7 +21,8 @@ internal class DatabaseKeyStore(
     @WorkerThread
     fun databaseKey(): ByteArray = synchronized(PROCESS_LOCK) {
         val cipher = DatabaseKeyCipher(getOrCreateSecretKey())
-        val preferences = applicationContext.getSharedPreferences(preferencesName, Context.MODE_PRIVATE)
+        val preferences = applicationContext
+            .getSharedPreferences(preferencesName, Context.MODE_PRIVATE)
         val wrappedKey = preferences.getString(WRAPPED_KEY_PREFERENCE, null)
         if (wrappedKey != null) {
             return@synchronized cipher.unwrap(Base64.decode(wrappedKey, Base64.NO_WRAP))
@@ -46,7 +47,8 @@ internal class DatabaseKeyStore(
                 ?: throw IllegalStateException("The database keystore entry is not a secret key")
         }
 
-        val keyGenerator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE_PROVIDER)
+        val keyGenerator = KeyGenerator
+            .getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE_PROVIDER)
         val specification = KeyGenParameterSpec.Builder(
             keyAlias,
             KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,

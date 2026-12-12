@@ -22,6 +22,8 @@ abstract class NagikuraDatabase : RoomDatabase() {
             databaseName: String = DATABASE_NAME,
             keyStore: DatabaseKeyStore = DatabaseKeyStore(context),
         ): NagikuraDatabase {
+            // SQLCipher needs its JNI bindings before Room opens the first connection.
+            System.loadLibrary("sqlcipher")
             val passphrase = keyStore.databaseKey()
             return Room.databaseBuilder(
                 context.applicationContext,
