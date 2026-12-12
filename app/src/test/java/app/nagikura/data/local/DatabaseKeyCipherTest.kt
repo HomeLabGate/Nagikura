@@ -4,7 +4,7 @@ package app.nagikura.data.local
 
 import java.security.SecureRandom
 import javax.crypto.AEADBadTagException
-import javax.crypto.spec.SecretKeySpec
+import javax.crypto.KeyGenerator
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -12,8 +12,8 @@ import org.junit.Assert.assertThrows
 import org.junit.Test
 
 class DatabaseKeyCipherTest {
-    private val secretKey = SecretKeySpec(ByteArray(32) { it.toByte() }, "AES")
-    private val cipher = DatabaseKeyCipher(secretKey)
+    private val wrappingKey = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+    private val cipher = DatabaseKeyCipher(wrappingKey)
 
     @Test
     fun generatedKeysHaveExpectedSizeAndAreRandom() {

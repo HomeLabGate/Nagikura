@@ -3,4 +3,9 @@
 <!-- Copyright (C) 2026 Pourya FA -->
 <resources>
     <string name="app_name">Nagikura</string>
+    <string name="language_setting_title">Language</string>
+    <string name="language_system">System</string>
+    <string name="language_english">English</string>
+    <string name="language_persian">Persian</string>
+    <string name="language_digit_preview">Digits: %1$s</string>
 </resources>

@@ -5,29 +5,43 @@ package app.nagikura
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.viewmodel.compose.viewModel
+import app.nagikura.language.AppLanguage
+import app.nagikura.language.LanguageScreen
+import app.nagikura.language.LanguageViewModel
+import app.nagikura.language.LanguageViewModelFactory
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val repository = (application as NagikuraApplication).container.languageRepository
         setContent {
-            NagikuraApp()
+            val languageViewModel: LanguageViewModel = viewModel(
+                factory = LanguageViewModelFactory(repository),
+            )
+            val selectedLanguage by languageViewModel.language.collectAsState()
+            NagikuraApp(
+                selectedLanguage = selectedLanguage,
+                onLanguageSelected = languageViewModel::selectLanguage,
+            )
         }
     }
 }
 
 @Composable
-private fun NagikuraApp() {
+private fun NagikuraApp(
+    selectedLanguage: AppLanguage,
+    onLanguageSelected: (AppLanguage) -> Unit,
+) {
     MaterialTheme(
         colorScheme = darkColorScheme(
             background = Color.Black,
@@ -37,15 +51,10 @@ private fun NagikuraApp() {
         ),
     ) {
         Surface(modifier = Modifier.fillMaxSize()) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.headlineLarge,
-                )
-            }
+            LanguageScreen(
+                selectedLanguage = selectedLanguage,
+                onLanguageSelected = onLanguageSelected,
+            )
         }
     }
 }
