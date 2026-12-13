@@ -3,6 +3,11 @@
 package app.nagikura.ui
 
 import android.Manifest
+import android.app.NotificationManager
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -26,10 +31,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import app.nagikura.R
 import app.nagikura.backup.BackupCrypto
 import app.nagikura.backup.BackupData
@@ -56,8 +64,10 @@ import app.nagikura.language.AppLanguage
 import app.nagikura.language.LanguageScreen
 import app.nagikura.lock.PinHasher
 import app.nagikura.settings.AppSettings
+import app.nagikura.sms.SmsAlerts
 import app.nagikura.sms.SmsImport
 import java.time.LocalDate
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -75,6 +85,9 @@ fun MoreScreen(
     selectedCalendar: AppCalendar,
     onCalendarSelected: (AppCalendar) -> Unit,
     onReplayIntro: () -> Unit,
+    onReplayTour: () -> Unit,
+    requestedSmsDraft: Long?,
+    onSmsDraftOpened: () -> Unit,
     dao: app.nagikura.data.local.FinanceDao,
     container: app.nagikura.AppContainer,
     openAccounts: Boolean,
@@ -89,6 +102,17 @@ fun MoreScreen(
             listState.scrollToItem(0)
             onAccountsOpened()
         }
+    }
+    val context = LocalContext.current
+    var reviewId by rememberSaveable { mutableStateOf<Long?>(null) }
+    LaunchedEffect(requestedSmsDraft) {
+        val id = requestedSmsDraft ?: return@LaunchedEffect
+        reviewId = dao.smsDraft(id)?.id
+        if ("sms" !in expanded) expanded = ArrayList(expanded + "sms")
+        val groupIndex = moreGroups.takeWhile { group -> group.pages.none { it.id == "sms" } }
+            .sumOf { group -> 1 + group.pages.sumOf { 1 + if (it.id in expanded) 1 else 0 } }
+        listState.scrollToItem(groupIndex)
+        onSmsDraftOpened()
     }
     MorePageLayout(
         listState = listState,
@@ -135,7 +159,15 @@ fun MoreScreen(
                 LockSettings(settings, onSettingsChange)
                 BackupSection(env, state, dao)
             }
-            "about" -> AboutSection(glassMode, onReplayIntro)
+            "about" -> AboutSection(glassMode, onReplayIntro, onReplayTour)
+        }
+    }
+    state.smsDrafts.firstOrNull { it.id == reviewId }?.let { draft ->
+        SmsConfirmForm(env, state, glassMode, draft, onDismiss = { reviewId = null }) {
+            account, category, edited ->
+            viewModel.confirmSmsDraft(edited, account, category)
+            SmsAlerts.cancel(context, draft.id)
+            reviewId = null
         }
     }
 }
@@ -159,11 +191,6 @@ private fun SmsSection(
         mutableStateOf(env.dateNumeric(LocalDate.now().minusYears(1)))
     }
     var importTo by remember { mutableStateOf(env.dateNumeric(LocalDate.now())) }
-    val receivePermission = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        if (!granted) status = "denied"
-    }
     val importPermission = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { granted ->
@@ -172,45 +199,32 @@ private fun SmsSection(
         } else {
             status = "importing"
             scope.launch {
-                val from = env.parseDate(importFrom)?.atStartOfDay(
-                    java.time.ZoneId.systemDefault(),
-                )?.toInstant()?.toEpochMilli() ?: 0L
-                val to = env.parseDate(importTo)?.plusDays(1)?.atStartOfDay(
-                    java.time.ZoneId.systemDefault(),
-                )?.toInstant()?.toEpochMilli() ?: System.currentTimeMillis()
-                val result = withContext(Dispatchers.IO) {
-                    SmsImport.import(context, container, from, to)
+                val from = env.parseDate(importFrom)
+                val to = env.parseDate(importTo)
+                if (from == null || to == null || to < from) {
+                    status = "dates"
+                    return@launch
                 }
-                status = "imported:${result.imported}:${result.skippedDuplicates}"
+                val zone = java.time.ZoneId.systemDefault()
+                try {
+                    val result = withContext(Dispatchers.IO) {
+                        SmsImport.import(
+                            context, container,
+                            from.atStartOfDay(zone).toInstant().toEpochMilli(),
+                            to.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli() - 1,
+                        )
+                    }
+                    status = "imported:${result.imported}:${result.skippedDuplicates}"
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    status = "failed"
+                }
             }
         }
     }
     NkSectionTitle(stringResource(R.string.sms_title))
-    Text(text = stringResource(R.string.sms_explain_receive), color = tokens.textSecondary)
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = stringResource(R.string.sms_enable_receive),
-            color = tokens.textPrimary,
-            modifier = Modifier.weight(1f),
-        )
-        Switch(
-            checked = settings.smsReceiveEnabled,
-            onCheckedChange = { enabled ->
-                onSettingsChange { it.copy(smsReceiveEnabled = enabled) }
-                if (enabled &&
-                    ContextCompat.checkSelfPermission(
-                        context,
-                        Manifest.permission.RECEIVE_SMS,
-                    ) != PackageManager.PERMISSION_GRANTED
-                ) {
-                    receivePermission.launch(Manifest.permission.RECEIVE_SMS)
-                }
-            },
-        )
-    }
+    SmsPermissionControls(settings, onSettingsChange)
     Text(text = stringResource(R.string.sms_explain_import), color = tokens.textSecondary)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         NkTextField(
@@ -236,6 +250,8 @@ private fun SmsSection(
             text = stringResource(R.string.sms_importing),
             color = tokens.textSecondary,
         )
+        status == "dates" -> Text(stringResource(R.string.invalid_input), color = tokens.warning)
+        status == "failed" -> Text(stringResource(R.string.sms_import_failed), color = tokens.warning)
         status == "denied" -> Text(
             text = stringResource(R.string.sms_permission_denied),
             color = tokens.warning,
@@ -298,7 +314,10 @@ private fun SmsSection(
                 )
                 NkButton(
                     text = stringResource(R.string.dismiss),
-                    onClick = { viewModel.dismissSmsDraft(draft) },
+                    onClick = {
+                        viewModel.dismissSmsDraft(draft)
+                        SmsAlerts.cancel(context, draft.id)
+                    },
                     primary = false,
                     modifier = Modifier.weight(1f),
                 )
@@ -308,10 +327,105 @@ private fun SmsSection(
     confirming?.let { draft ->
         SmsConfirmForm(env, state, glassMode, draft, onDismiss = { confirming = null }) {
             accountId, categoryId, edited ->
-            if (edited != draft) viewModel.updateSmsDraft(edited)
             viewModel.confirmSmsDraft(edited, accountId, categoryId)
+            SmsAlerts.cancel(context, draft.id)
             confirming = null
         }
+    }
+}
+
+@Composable
+private fun SmsPermissionControls(
+    settings: AppSettings,
+    onSettingsChange: ((AppSettings) -> AppSettings) -> Unit,
+) {
+    val context = LocalContext.current
+    val tokens = LocalNkTokens.current
+    val manager = context.getSystemService(NotificationManager::class.java)
+    fun allowed(permission: String) = ContextCompat.checkSelfPermission(context, permission) ==
+        PackageManager.PERMISSION_GRANTED
+    var smsGranted by remember { mutableStateOf(allowed(Manifest.permission.RECEIVE_SMS)) }
+    var notificationsGranted by remember { mutableStateOf(manager.areNotificationsEnabled()) }
+    var denied by rememberSaveable { mutableStateOf(false) }
+    fun refresh() {
+        smsGranted = allowed(Manifest.permission.RECEIVE_SMS)
+        notificationsGranted = manager.areNotificationsEnabled() &&
+            manager.getNotificationChannel(SmsAlerts.CHANNEL_ID)?.importance !=
+            NotificationManager.IMPORTANCE_NONE
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { refresh() }
+    val notifications = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        refresh()
+        onSettingsChange { it.copy(smsAlertsEnabled = granted && notificationsGranted) }
+        denied = !granted
+    }
+    val sms = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        refresh()
+        onSettingsChange { it.copy(smsReceiveEnabled = granted) }
+        denied = !granted
+    }
+    Text(stringResource(R.string.sms_explain_receive), color = tokens.textSecondary)
+    SmsSwitch(
+        stringResource(R.string.sms_enable_receive), settings.smsReceiveEnabled && smsGranted,
+        tag = "watch_bank_sms",
+    ) {
+        denied = false
+        if (!it) onSettingsChange { current ->
+            current.copy(smsReceiveEnabled = false, smsAlertsEnabled = false)
+        } else if (smsGranted) {
+            onSettingsChange { current -> current.copy(smsReceiveEnabled = true) }
+        } else {
+            sms.launch(Manifest.permission.RECEIVE_SMS)
+        }
+    }
+    Text(stringResource(R.string.sms_alert_explain), color = tokens.textSecondary)
+    SmsSwitch(
+        stringResource(R.string.sms_alert_channel),
+        settings.smsAlertsEnabled && notificationsGranted,
+        enabled = settings.smsReceiveEnabled && smsGranted,
+        tag = "bank_sms_alerts",
+    ) { enabled ->
+        denied = false
+        when {
+            !enabled -> onSettingsChange { it.copy(smsAlertsEnabled = false) }
+            notificationsGranted -> onSettingsChange { it.copy(smsAlertsEnabled = true) }
+            !allowed(Manifest.permission.POST_NOTIFICATIONS) ->
+                notifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+            else -> context.startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName))
+        }
+    }
+    if (denied || settings.smsReceiveEnabled && !smsGranted) {
+        Text(stringResource(R.string.sms_permission_denied), color = tokens.warning)
+        NkButton(
+            stringResource(R.string.sms_open_settings),
+            onClick = {
+                context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package", context.packageName, null)))
+            },
+            primary = false,
+        )
+    }
+}
+
+@Composable
+private fun SmsSwitch(
+    label: String,
+    checked: Boolean,
+    enabled: Boolean = true,
+    tag: String,
+    onChange: (Boolean) -> Unit,
+) {
+    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, Modifier.weight(1f), color = LocalNkTokens.current.textPrimary)
+        Switch(
+            checked = checked, onCheckedChange = onChange, enabled = enabled,
+            modifier = Modifier.testTag(tag),
+        )
     }
 }
 
@@ -380,7 +494,36 @@ private fun SmsConfirmForm(
 }
 
 @Composable
-private fun AboutSection(glassMode: GlassMode, onReplayIntro: () -> Unit) {
+private fun AboutSection(
+    glassMode: GlassMode,
+    onReplayIntro: () -> Unit,
+    onReplayTour: () -> Unit,
+) {
+    val context = LocalContext.current
+    var noBrowser by remember { mutableStateOf(false) }
+    NkButton(
+        text = stringResource(R.string.check_updates),
+        onClick = {
+            try {
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(
+                    "https://github.com/PouryaFA81/Nagikura/releases/latest",
+                )))
+            } catch (_: ActivityNotFoundException) {
+                noBrowser = true
+            }
+        },
+        modifier = Modifier.fillMaxWidth(),
+        icon = R.drawable.more_settings,
+        testTag = "github_updates",
+    )
+    if (noBrowser) Text(stringResource(R.string.update_no_browser))
+    NkButton(
+        text = stringResource(R.string.tour_replay),
+        onClick = onReplayTour,
+        testTag = "replay_tour",
+        primary = false,
+        modifier = Modifier.fillMaxWidth(),
+    )
     var showGallery by rememberSaveable { mutableStateOf(false) }
     NkButton(
         text = stringResource(R.string.replay_intro),

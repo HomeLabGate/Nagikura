@@ -2,7 +2,10 @@
 // Copyright (C) 2026 Pourya FA
 package app.nagikura.ui
 
+import android.accessibilityservice.AccessibilityService
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -12,6 +15,7 @@ import androidx.compose.ui.test.performScrollToNode
 import app.nagikura.design.NkPalettes
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.test.platform.app.InstrumentationRegistry
 import app.nagikura.MainActivity
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -27,6 +31,9 @@ class NavigationTest {
         compose.waitUntil(10_000) {
             compose.onAllNodes(hasTestTag("app_header"))
                 .fetchSemanticsNodes().isNotEmpty()
+        }
+        if (compose.onAllNodes(hasTestTag("tour_skip")).fetchSemanticsNodes().isNotEmpty()) {
+            compose.onNodeWithTag("tour_skip").performClick()
         }
         val header = compose.onNodeWithTag("app_header").fetchSemanticsNode().boundsInRoot
         val dock = compose.onNodeWithTag("glass_dock").fetchSemanticsNode().boundsInRoot
@@ -68,6 +75,58 @@ class NavigationTest {
         compose.onNodeWithTag("add_account").assertIsDisplayed()
         compose.onNodeWithTag("dock_transactions").performClick()
         compose.onNodeWithTag("activity_filters").assertIsDisplayed()
+    }
+
+    @Test
+    fun tourCanAdvanceSkipAndReplay() {
+        compose.waitUntil(10_000) {
+            compose.onAllNodes(hasTestTag("app_header")).fetchSemanticsNodes().isNotEmpty()
+        }
+        if (compose.onAllNodes(hasTestTag("tour_skip")).fetchSemanticsNodes().isEmpty()) {
+            compose.onNodeWithTag("dock_more").performClick()
+            val page = compose.onNodeWithTag("more_overview")
+            page.performScrollToNode(hasTestTag("more_about"))
+            compose.onNodeWithTag("more_about").performClick()
+            page.performScrollToNode(hasTestTag("github_updates"))
+            compose.onNodeWithTag("github_updates").assertIsDisplayed()
+            page.performScrollToNode(hasTestTag("replay_tour"))
+            compose.onNodeWithTag("replay_tour").performClick()
+        }
+        compose.onNodeWithTag("guide_tour").assertIsDisplayed()
+        compose.onNodeWithTag("tour_next").performClick()
+        compose.onNodeWithTag("dock_transactions").assertIsSelected()
+        compose.onNodeWithTag("tour_next").performClick()
+        compose.onNodeWithTag("dock_plan").assertIsSelected()
+        compose.onNodeWithTag("tour_skip").performClick()
+        compose.onNodeWithTag("guide_tour").assertDoesNotExist()
+        compose.onNodeWithTag("glass_dock").assertIsDisplayed()
+    }
+
+    @Test
+    fun smsPermissionCanBeCancelledWithoutEnablingBankWatch() {
+        compose.waitUntil(10_000) {
+            compose.onAllNodes(hasTestTag("app_header")).fetchSemanticsNodes().isNotEmpty()
+        }
+        if (compose.onAllNodes(hasTestTag("tour_skip")).fetchSemanticsNodes().isNotEmpty()) {
+            compose.onNodeWithTag("tour_skip").performClick()
+        }
+        compose.onNodeWithTag("dock_more").performClick()
+        val page = compose.onNodeWithTag("more_overview")
+        page.performScrollToNode(hasTestTag("more_sms"))
+        compose.onNodeWithTag("more_sms").performClick()
+        page.performScrollToNode(hasTestTag("watch_bank_sms"))
+        val watch = compose.onNodeWithTag("watch_bank_sms").assertIsOff()
+        compose.onNodeWithTag("bank_sms_alerts").assertIsNotEnabled()
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        watch.performClick()
+        compose.waitUntil(5_000) {
+            automation.rootInActiveWindow?.packageName?.toString()
+                ?.endsWith(".permissioncontroller") == true
+        }
+        assertTrue(automation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_BACK))
+        watch.assertIsOff()
+        compose.onNodeWithTag("bank_sms_alerts").assertIsNotEnabled()
+        compose.onNodeWithTag("dock_home").performClick().assertIsSelected()
     }
 
     private fun assertMenuFits(tag: String) {

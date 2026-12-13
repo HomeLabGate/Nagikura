@@ -261,4 +261,26 @@
     <string name="loan_payment_invalid">Enter a repayment above zero and no greater than the remaining amount.</string>
     <string name="loan_delete_confirm">Remove this loan and its recorded repayments?</string>
     <string name="loan_balances_not_period">These are current balances, separate from the cash-flow dates above.</string>
+    <string name="check_updates">Check for updates on GitHub</string>
+    <string name="update_no_browser">No browser could open the release page.</string>
+    <string name="tour_replay">Replay app tour</string>
+    <string name="tour_progress">Quick tour · %1$d of %2$d</string>
+    <string name="tour_skip">Skip</string>
+    <string name="tour_next">Next</string>
+    <string name="tour_done">Done</string>
+    <string name="tour_home">See your balances and upcoming items. Start with a wallet, then add your first entry.</string>
+    <string name="tour_activity">Add income, expenses or transfers. Use search and filters to find a past entry.</string>
+    <string name="tour_plan">Create a budget, set a savings goal or set up a bill reminder.</string>
+    <string name="tour_reports">See money in and out by currency. Tap a month to explore its totals.</string>
+    <string name="tour_people">In More, track what you borrowed, what you lent and shared expenses.</string>
+    <string name="tour_sms">In More → Bank SMS, you can opt into local drafts and alerts. Manual entry always works.</string>
+    <string name="tour_settings">In More, change your theme, language or calendar. Set an app lock, make a backup or check for updates.</string>
+    <string name="sms_alert_channel">Bank SMS alerts</string>
+    <string name="sms_alert_title">New bank SMS draft</string>
+    <string name="sms_alert_review_hint">Open Nagikura to review this entry.</string>
+    <string name="sms_alert_amount">%1$s · %2$s %3$s</string>
+    <string name="sms_quick_add">Quick add</string>
+    <string name="sms_alert_explain">Optional alerts show a draft when a supported bank SMS arrives. Quick add shows the amount and is available with one matching wallet and app lock off. Nothing is added until you tap.</string>
+    <string name="sms_open_settings">Open Android app settings</string>
+    <string name="sms_import_failed">Could not read SMS. Check the Android permission and try again.</string>
 </resources>

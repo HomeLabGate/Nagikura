@@ -2,13 +2,18 @@
 // Copyright (C) 2026 Pourya FA
 package app.nagikura.data.local
 
+import android.app.Notification
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import app.nagikura.sms.SmsAlerts
+import app.nagikura.sms.insertDraft
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -81,6 +86,52 @@ class FinanceDaoTest {
         assertTrue(dao.insertSmsDraft(draft) > 0)
         assertEquals(-1L, dao.insertSmsDraft(draft))
         assertEquals(1, dao.smsDrafts().first().size)
+    }
+
+    @Test
+    fun syntheticBankDraftNeedsUserActionAndCanOnlyBeSavedOnce() = runBlocking {
+        val at = 1_766_000_000_000L
+        val body = "بانک ملت برداشت مبلغ 100,000 ریال"
+        val queued = requireNotNull(insertDraft(dao, "BankMellat", body, at))
+        val id = queued.id
+        assertNull(insertDraft(dao, "BankMellat", body, at))
+        assertNull(insertDraft(dao, "BankMellat", "OTP 2468 خرید مبلغ 100 ریال", at))
+        assertNull(insertDraft(dao, "friend", "Hi.", at))
+        assertTrue(dao.allTransactions().isEmpty())
+        assertNull(SmsAlerts.quickAccount(dao, queued, lockEnabled = false))
+
+        val wallet = dao.insertAccount(AccountEntity(
+            name = "Sample wallet", type = "CASH", currency = "IRR", openingBalanceMinor = 0,
+        ))
+        assertEquals(wallet, SmsAlerts.quickAccount(dao, queued, lockEnabled = false)?.id)
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val notice = SmsAlerts.build(context, queued, dao.quickAddAccounts("IRR").single())
+        assertEquals(Notification.VISIBILITY_SECRET, notice.visibility)
+        assertEquals(2, notice.actions.size)
+        assertTrue(notice.actions[1].isAuthenticationRequired)
+        assertEquals(1, SmsAlerts.build(context, queued, null).actions.size)
+        assertNull(SmsAlerts.quickAccount(dao, queued, lockEnabled = true))
+        assertNull(SmsAlerts.quickAccount(dao, queued.copy(duplicate = true), lockEnabled = false))
+        val secondWallet = dao.insertAccount(AccountEntity(
+            name = "Other wallet", type = "CASH", currency = "IRR", openingBalanceMinor = 0,
+        ))
+        assertNull(SmsAlerts.quickAccount(dao, queued, lockEnabled = false))
+        assertEquals(false, dao.saveSmsDraft(
+            id, wallet, null, queued.amountMinor, queued.dateEpochDay, quickAdd = true,
+        ))
+        dao.deleteAccount(dao.allAccounts().first { it.id == secondWallet })
+        assertEquals(false, dao.saveSmsDraft(
+            id, wallet, null, queued.amountMinor, queued.dateEpochDay,
+            quickAdd = true, expectedFingerprint = "stale-synthetic-action",
+        ))
+        suspend fun quickAdd() = dao.saveSmsDraft(
+            id, wallet, null, queued.amountMinor, queued.dateEpochDay, quickAdd = true,
+        )
+        val first = async { quickAdd() }
+        val second = async { quickAdd() }
+        assertEquals(1, listOf(first.await(), second.await()).count { it })
+        assertNull(dao.smsDraft(id))
+        assertEquals(100_000L, dao.allTransactions().single().amountMinor)
     }
 
     @Test

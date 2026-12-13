@@ -7,6 +7,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
@@ -104,6 +105,63 @@ interface FinanceDao {
 
     @Update suspend fun updateSmsDraft(draft: SmsDraftEntity)
     @Delete suspend fun deleteSmsDraft(draft: SmsDraftEntity)
+
+    @Query("SELECT * FROM sms_drafts WHERE id = :id")
+    suspend fun smsDraft(id: Long): SmsDraftEntity?
+
+    @Query("SELECT * FROM accounts WHERE archived = 0 AND currency = :currency ORDER BY id LIMIT 2")
+    suspend fun quickAddAccounts(currency: String): List<AccountEntity>
+
+    @Query("""
+        SELECT EXISTS(SELECT 1 FROM transactions WHERE type = :type AND currency = :currency
+            AND amountMinor = :amount AND dateEpochDay = :day)
+    """)
+    suspend fun hasSmsMatch(type: String, currency: String, amount: Long, day: Long): Boolean
+
+    @Query("""
+        SELECT EXISTS(SELECT 1 FROM sms_drafts
+            WHERE receivedAtMillis = :received AND fingerprint = :fingerprint)
+    """)
+    suspend fun hasSmsDraft(received: Long, fingerprint: String): Boolean
+
+    @Transaction
+    suspend fun saveSmsDraft(
+        id: Long,
+        accountId: Long,
+        categoryId: Long?,
+        amount: Long,
+        day: Long,
+        quickAdd: Boolean = false,
+        expectedFingerprint: String? = null,
+    ): Boolean {
+        val draft = smsDraft(id) ?: return false
+        if (expectedFingerprint != null && expectedFingerprint != draft.fingerprint) return false
+        if (amount <= 0 || draft.type !in setOf("INCOME", "EXPENSE")) return false
+        val account = allAccounts().firstOrNull { it.id == accountId } ?: return false
+        if (account.archived || account.currency != draft.currency) return false
+        if (categoryId != null && allCategories().none {
+            it.id == categoryId && !it.archived && it.kind == draft.type
+        }) return false
+        if (quickAdd) {
+            val eligible = quickAddAccounts(draft.currency).singleOrNull()?.id == accountId
+            if (!eligible || draft.duplicate || hasSmsMatch(draft.type, draft.currency, amount, day)) {
+                return false
+            }
+        }
+        insertTransaction(
+            TransactionEntity(
+                type = draft.type,
+                amountMinor = amount,
+                currency = draft.currency,
+                accountId = accountId,
+                categoryId = categoryId,
+                dateEpochDay = day,
+                note = draft.bank,
+            ),
+        )
+        deleteSmsDraft(draft)
+        return true
+    }
 
     @Query("SELECT fingerprint FROM sms_drafts")
     suspend fun smsFingerprints(): List<String>
