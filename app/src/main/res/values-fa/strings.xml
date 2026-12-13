@@ -221,4 +221,14 @@
     <string name="filters_title">فیلترها</string>
     <string name="hide_filters">پنهان کردن فیلترها</string>
     <string name="active_filters">فیلترها (%1$s)</string>
+    <string name="more_overview">نمای کلی بیشتر</string>
+    <string name="more_wallet">کیف پول</string>
+    <string name="more_people">امور مالی مشترک</string>
+    <string name="more_setup">راه‌اندازی</string>
+    <string name="more_accounts_hint">پول نقد، کارت‌ها و کیف پول‌ها</string>
+    <string name="more_categories_hint">دسته‌بندی درآمد و هزینه</string>
+    <string name="more_debts_hint">پیگیری بدهی‌ها و طلب‌ها</string>
+    <string name="more_splits_hint">تقسیم هزینه‌ها با دیگران</string>
+    <string name="more_sms_hint">بررسی تراکنش‌های واردشده</string>
+    <string name="more_settings_hint">ظاهر، زبان و حریم خصوصی</string>
 </resources>

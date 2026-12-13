@@ -141,22 +141,14 @@ fun AccountsScreen(
 ) {
     var editing by remember { mutableStateOf<AccountEntity?>(null) }
     var adding by remember { mutableStateOf(false) }
-    var showCategories by remember { mutableStateOf(false) }
     ScreenColumn {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            NkButton(
-                text = stringResource(R.string.add_account),
-                onClick = { adding = true },
-                modifier = Modifier.weight(1f),
-                testTag = "add_account",
-            )
-            NkButton(
-                text = stringResource(R.string.categories_title),
-                onClick = { showCategories = !showCategories },
-                primary = false,
-                modifier = Modifier.weight(1f),
-            )
-        }
+        NkButton(
+            text = stringResource(R.string.add_account),
+            onClick = { adding = true },
+            modifier = Modifier.fillMaxWidth(),
+            testTag = "add_account",
+            icon = R.drawable.nav_add,
+        )
         val totals = FinanceLogic.totalsPerCurrency(state.accounts, state.transactions)
         totals.forEach { (currency, total) ->
             NkListRow(
@@ -180,10 +172,6 @@ fun AccountsScreen(
                 onClick = { editing = account },
             )
         }
-        if (showCategories) {
-            CategoriesSection(state, glassMode, viewModel)
-        }
-        Spacer(modifier = Modifier.height(72.dp))
     }
     if (adding) {
         AccountForm(env, glassMode, null, onDismiss = { adding = false }) { account ->
@@ -292,7 +280,7 @@ private fun AccountForm(
 }
 
 @Composable
-private fun CategoriesSection(
+internal fun CategoriesSection(
     state: FinanceState,
     glassMode: GlassMode,
     viewModel: FinanceViewModel,

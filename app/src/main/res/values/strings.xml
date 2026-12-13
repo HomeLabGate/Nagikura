@@ -221,4 +221,14 @@
     <string name="filters_title">Filters</string>
     <string name="hide_filters">Hide filters</string>
     <string name="active_filters">Filters (%1$s)</string>
+    <string name="more_overview">More overview</string>
+    <string name="more_wallet">Wallet</string>
+    <string name="more_people">Shared money</string>
+    <string name="more_setup">Setup</string>
+    <string name="more_accounts_hint">Cash, cards, and wallets</string>
+    <string name="more_categories_hint">Organize income and expenses</string>
+    <string name="more_debts_hint">Track what is owed</string>
+    <string name="more_splits_hint">Share expenses with others</string>
+    <string name="more_sms_hint">Review imported transactions</string>
+    <string name="more_settings_hint">Appearance, language, and privacy</string>
 </resources>

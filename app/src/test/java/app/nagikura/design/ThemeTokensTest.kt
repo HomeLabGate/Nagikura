@@ -54,6 +54,22 @@ class ThemeTokensTest {
     }
 
     @Test
+    fun `warm light mode and finance colors stay readable`() {
+        val light = NkPalettes.default.tokens(dark = false)
+        val dark = NkPalettes.default.tokens(dark = true)
+        assertEquals(Color(0xFFF4EDE1), light.background)
+        assertEquals(Color(0xFFFAF5EA), light.surface)
+        assertEquals(Color.Green, dark.success)
+        assertEquals(Color.Red, dark.danger)
+        for (theme in listOf(light, dark)) {
+            for (ink in listOf(theme.success, theme.danger)) {
+                assertTrue(contrastRatio(ink, theme.background) >= 4.5)
+                assertTrue(contrastRatio(ink, theme.surface) >= 4.5)
+            }
+        }
+    }
+
+    @Test
     fun `glass falls back when reduced transparency or battery saver`() {
         assertEquals(GlassMode.GLASS, glassMode(false, false))
         assertEquals(GlassMode.OPAQUE, glassMode(true, false))

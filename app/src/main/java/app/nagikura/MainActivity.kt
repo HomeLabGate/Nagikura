@@ -195,7 +195,7 @@ private fun NagikuraContent(
     }
     val mode: GlassMode = glassMode(settings.reducedTransparency, batterySaver)
     var tab by rememberSaveable { mutableStateOf("home") }
-    var moreSection by rememberSaveable { mutableStateOf("accounts") }
+    var moreSection by rememberSaveable { mutableStateOf("overview") }
     var showAddTransaction by rememberSaveable { mutableStateOf(false) }
     val tabState = rememberSaveableStateHolder()
     var startupIntroDone by rememberSaveable { mutableStateOf(false) }
@@ -322,7 +322,10 @@ private fun NagikuraContent(
                         }
                     }
                 }
-                NkGlassDock(items, tab, mode, onSelect = { tab = it })
+                NkGlassDock(items, tab, mode, onSelect = { next ->
+                    if (next == "more") moreSection = "overview"
+                    tab = next
+                })
             }
         }
     }

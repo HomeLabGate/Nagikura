@@ -4,6 +4,7 @@ package app.nagikura.ui
 
 import android.Manifest
 import android.content.pm.PackageManager
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
@@ -83,19 +84,23 @@ fun MoreScreen(
     section: String,
     onSection: (String) -> Unit,
 ) {
+    val destinations = listOf(
+        "overview" to stringResource(R.string.more_overview),
+    ) + moreGroups.flatMap { it.pages }.map { it.id to stringResource(it.title) }
+    if (section == "overview") {
+        MoreOverview(onSelect = onSection)
+        return
+    }
+
+    BackHandler { onSection("overview") }
     Column {
         Box(Modifier.padding(horizontal = NkSpacing.screenHorizontal.dp)) {
             NkSectionMenu(
                 label = stringResource(R.string.choose_section),
-                options = listOf(
-                    "accounts" to stringResource(R.string.tab_accounts),
-                    "debts" to stringResource(R.string.debts_title),
-                    "splits" to stringResource(R.string.splits_title),
-                    "sms" to stringResource(R.string.sms_title),
-                    "settings" to stringResource(R.string.settings_title),
-                ),
+                options = destinations,
                 selectedId = section,
                 onSelect = onSection,
+                tag = "more_section_menu",
             )
         }
         key(section) {
@@ -104,6 +109,7 @@ fun MoreScreen(
                     "accounts" -> AccountsScreen(env, state, glassMode, viewModel)
                     else -> ScreenColumn {
                         when (section) {
+                            "categories" -> CategoriesSection(state, glassMode, viewModel)
                             "debts" -> DebtsSection(env, state, glassMode, viewModel)
                             "splits" -> SplitsSection(env, state, glassMode, viewModel)
                             "sms" -> SmsSection(
@@ -397,6 +403,7 @@ private fun SettingsSection(
         ),
         selectedId = page,
         onSelect = { page = it },
+        tag = "settings_section_menu",
     )
     when (page) {
         "preferences" -> {
