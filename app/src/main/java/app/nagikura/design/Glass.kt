@@ -3,19 +3,28 @@
 package app.nagikura.design
 
 import androidx.compose.foundation.background
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -83,14 +92,14 @@ fun NkGlassTopBar(
         Text(
             text = title,
             color = tokens.textPrimary,
-            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.headlineSmall,
             modifier = Modifier.weight(1f),
         )
         actions()
     }
 }
 
-data class DockItem(val id: String, val label: String)
+data class DockItem(val id: String, val label: String, val icon: Int? = null)
 
 @Composable
 fun NkGlassDock(
@@ -107,27 +116,40 @@ fun NkGlassDock(
             .padding(horizontal = 12.dp, vertical = 8.dp)
             .glassSurface(mode, radius = NkSpacing.dockRadius, strong = true)
             .padding(6.dp)
-            .testTag("glass_dock"),
+            .testTag("glass_dock")
+            .selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         items.forEach { item ->
             val selected = item.id == selectedId
-            Box(
+            val fill by animateColorAsState(
+                if (selected) tokens.highlight else Color.Transparent,
+                label = "dockSelection",
+            )
+            val ink = if (selected) tokens.primary else tokens.textSecondary
+            Column(
                 modifier = Modifier
                     .weight(1f)
                     .defaultMinSize(minHeight = NkSpacing.minTouchTarget.dp)
-                    .clip(RoundedCornerShape(27.dp))
-                    .background(if (selected) tokens.highlight else Color.Transparent)
-                    .clickable(role = Role.Tab) { onSelect(item.id) }
+                    .clip(RoundedCornerShape(NkSpacing.buttonRadius.dp))
+                    .background(fill)
+                    .selectable(selected = selected, role = Role.Tab) { onSelect(item.id) }
+                    .padding(vertical = 6.dp)
                     .testTag("dock_${item.id}"),
-                contentAlignment = Alignment.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(3.dp, Alignment.CenterVertically),
             ) {
+                item.icon?.let {
+                    Icon(painterResource(it), null, Modifier.size(20.dp), tint = ink)
+                }
                 Text(
                     text = item.label,
-                    color = if (selected) tokens.primary else tokens.textSecondary,
+                    color = ink,
                     fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                    fontSize = NkTypeScale.caption.sp,
-                    maxLines = 1,
+                    fontSize = NkTypeScale.label.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
                 )
             }
         }

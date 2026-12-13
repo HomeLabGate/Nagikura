@@ -43,9 +43,8 @@ import java.time.LocalDate
 fun HomeScreen(
     env: UiEnv,
     state: FinanceState,
-    glassMode: GlassMode,
-    viewModel: FinanceViewModel,
     onAddTransaction: () -> Unit,
+    onAccounts: () -> Unit,
 ) {
     val tokens = LocalNkTokens.current
     val totals = FinanceLogic.totalsPerCurrency(state.accounts, state.transactions)
@@ -54,25 +53,53 @@ fun HomeScreen(
         FinanceLogic.monthRange(y, m, env.calendar)
     }
     ScreenColumn {
-        Text(
-            text = env.date(today),
-            style = MaterialTheme.typography.headlineMedium,
-            color = tokens.textPrimary,
-        )
-        NkSectionTitle(stringResource(R.string.total_balance))
-        if (totals.isEmpty()) {
-            NkEmptyState(stringResource(R.string.need_account_first))
-        } else {
-            totals.forEach { (currency, total) ->
-                NkCard {
+        NkCard {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = env.date(today),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = tokens.textSecondary,
+                )
+                NkSectionTitle(stringResource(R.string.total_balance))
+                if (totals.isEmpty()) {
                     Text(
-                        text = env.money(total, currency),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = tokens.textPrimary,
-                        fontWeight = FontWeight.Bold,
+                        stringResource(R.string.need_account_first),
+                        color = tokens.textSecondary,
                     )
+                } else {
+                    totals.toSortedMap().forEach { (currency, total) ->
+                        Text(
+                            text = env.money(total, currency),
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = tokens.textPrimary,
+                            fontWeight = FontWeight.Bold,
+                        )
+                    }
                 }
             }
+        }
+        if (state.accounts.none { !it.archived }) {
+            NkButton(
+                text = stringResource(R.string.view_accounts),
+                onClick = onAccounts,
+                modifier = Modifier.fillMaxWidth(),
+                testTag = "home_accounts",
+            )
+        } else {
+            NkButton(
+                text = stringResource(R.string.add_transaction),
+                onClick = onAddTransaction,
+                modifier = Modifier.fillMaxWidth(),
+                testTag = "home_add_transaction",
+                icon = R.drawable.nav_add,
+            )
+            NkButton(
+                text = stringResource(R.string.view_accounts),
+                onClick = onAccounts,
+                modifier = Modifier.fillMaxWidth(),
+                primary = false,
+                testTag = "home_accounts",
+            )
         }
         NkSectionTitle(stringResource(R.string.this_month))
         val monthTx = state.transactions.filter { it.dateEpochDay in monthRange }
@@ -94,12 +121,6 @@ fun HomeScreen(
                 )
             }
         }
-        NkButton(
-            text = stringResource(R.string.add_transaction),
-            onClick = onAddTransaction,
-            modifier = Modifier.fillMaxWidth(),
-            testTag = "home_add_transaction",
-        )
         NkSectionTitle(stringResource(R.string.recent_transactions))
         if (state.transactions.isEmpty()) {
             NkEmptyState(stringResource(R.string.empty_list))
@@ -108,7 +129,6 @@ fun HomeScreen(
                 TransactionRow(env, state, tx, onClick = null)
             }
         }
-        Spacer(modifier = Modifier.height(72.dp))
     }
 }
 

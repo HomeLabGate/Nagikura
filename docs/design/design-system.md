@@ -203,3 +203,18 @@ Android limits (minSdk 33):
 - Saturation boost (`saturate(180%)` in the guide's CSS) can be done with a `ColorMatrix`
   color filter on the blurred layer; optional.
 - Keep blur radii modest on the A54 and check scrolling stays smooth.
+
+### Everyday navigation
+
+- **Home** puts balances and the next action first. A new user can go straight to
+  Accounts, and users with an active account can add a transaction immediately.
+- **Activity** is the dated journal. Search stays visible and optional filters
+  fold away without clearing the selection. The list composes visible rows only.
+- **Plan** switches among budgets, recurring bills, and savings goals.
+- **Reports** is a first-level tab. The currency menu does not mix currencies.
+- **More** groups accounts, debts, splits, bank SMS, and settings. Settings are
+  split into preferences, appearance, privacy/data, and about.
+- Keep actions inside Android's safe drawing area. System notification banners
+  and their visibility are still controlled by Android.
+- The first-run card uses the README calligraphy vector; About can replay it.
+  Skipping or reducing system animations does not change access to the app.

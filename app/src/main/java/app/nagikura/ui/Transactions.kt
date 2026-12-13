@@ -3,14 +3,18 @@
 package app.nagikura.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -24,6 +28,7 @@ import app.nagikura.design.LocalNkTokens
 import app.nagikura.design.NkButton
 import app.nagikura.design.NkEmptyState
 import app.nagikura.design.NkListRow
+import app.nagikura.design.NkSpacing
 import app.nagikura.design.NkSectionTitle
 import app.nagikura.design.NkTextField
 import app.nagikura.finance.FinanceLogic
@@ -83,13 +88,14 @@ fun TransactionsScreen(
     var adding by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<TransactionEntity?>(null) }
     var deleting by remember { mutableStateOf<TransactionEntity?>(null) }
-    var query by remember { mutableStateOf("") }
-    var typeFilter by remember { mutableStateOf<String?>(null) }
-    var accountFilter by remember { mutableStateOf<Long?>(null) }
-    var categoryFilter by remember { mutableStateOf<Long?>(null) }
-    var currencyFilter by remember { mutableStateOf<String?>(null) }
-    var fromText by remember { mutableStateOf("") }
-    var toText by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
+    var typeFilter by rememberSaveable { mutableStateOf<String?>(null) }
+    var accountFilter by rememberSaveable { mutableStateOf<Long?>(null) }
+    var categoryFilter by rememberSaveable { mutableStateOf<Long?>(null) }
+    var currencyFilter by rememberSaveable { mutableStateOf<String?>(null) }
+    var fromText by rememberSaveable { mutableStateOf("") }
+    var toText by rememberSaveable { mutableStateOf("") }
+    var filtersOpen by rememberSaveable { mutableStateOf(false) }
     androidx.compose.runtime.LaunchedEffect(showAddForm) {
         if (showAddForm) {
             adding = true
@@ -113,71 +119,101 @@ fun TransactionsScreen(
             toEpochDay = env.parseDate(toText)?.toEpochDay(),
         ),
     )
-    ScreenColumn {
-        NkButton(
-            text = stringResource(R.string.add_transaction),
-            onClick = { adding = true },
-            modifier = Modifier.fillMaxWidth(),
-            testTag = "add_transaction",
-        )
-        NkTextField(query, { query = it }, stringResource(R.string.search))
-        ChipSelector(
-            options = listOf("all" to stringResource(R.string.all)) +
-                TransactionType.entries.map { it.name to typeLabel(it.name) },
-            selectedId = typeFilter ?: "all",
-            onSelect = { typeFilter = if (it == "all") null else it },
-        )
-        if (state.accounts.isNotEmpty()) {
-            ChipSelector(
-                options = listOf("all" to stringResource(R.string.all)) +
-                    state.accounts.map { it.id.toString() to it.name },
-                selectedId = accountFilter?.toString() ?: "all",
-                onSelect = { accountFilter = it.toLongOrNull() },
-            )
-        }
-        if (state.categories.isNotEmpty()) {
-            ChipSelector(
-                options = listOf("all" to stringResource(R.string.all)) +
-                    state.categories.filter { !it.archived }
-                        .map { it.id.toString() to (categoryNames[it.id] ?: it.name) },
-                selectedId = categoryFilter?.toString() ?: "all",
-                onSelect = { categoryFilter = it.toLongOrNull() },
-            )
-        }
-        val currencies = state.accounts.map { it.currency }.distinct()
-        if (currencies.size > 1) {
-            ChipSelector(
-                options = listOf("all" to stringResource(R.string.all)) +
-                    currencies.map { it to it },
-                selectedId = currencyFilter ?: "all",
-                onSelect = { currencyFilter = if (it == "all") null else it },
-            )
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            NkTextField(
-                fromText,
-                { fromText = it },
-                stringResource(R.string.filter_from),
-                modifier = Modifier.weight(1f),
-            )
-            NkTextField(
-                toText,
-                { toText = it },
-                stringResource(R.string.filter_to),
-                modifier = Modifier.weight(1f),
-            )
+    val groups = remember(filtered) { filtered.groupBy { it.dateEpochDay } }
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            horizontal = NkSpacing.screenHorizontal.dp,
+            vertical = NkSpacing.screenVertical.dp,
+        ),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item(key = "controls") {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                NkButton(
+                    text = stringResource(R.string.add_transaction),
+                    onClick = { adding = true },
+                    modifier = Modifier.fillMaxWidth(),
+                    testTag = "add_transaction",
+                )
+                NkTextField(query, { query = it }, stringResource(R.string.search))
+                val count = listOfNotNull(typeFilter, accountFilter, categoryFilter, currencyFilter)
+                    .size + listOf(fromText, toText).count { it.isNotBlank() }
+                NkButton(
+                    text = when {
+                        filtersOpen -> stringResource(R.string.hide_filters)
+                        count > 0 -> stringResource(
+                            R.string.active_filters, env.digits(count.toString()),
+                        )
+                        else -> stringResource(R.string.filters_title)
+                    },
+                    onClick = { filtersOpen = !filtersOpen },
+                    primary = false,
+                    modifier = Modifier.fillMaxWidth(),
+                    testTag = "activity_filters",
+                )
+                if (filtersOpen) {
+                    ChipSelector(
+                        options = listOf("all" to stringResource(R.string.all)) +
+                            TransactionType.entries.map { it.name to typeLabel(it.name) },
+                        selectedId = typeFilter ?: "all",
+                        onSelect = { typeFilter = if (it == "all") null else it },
+                    )
+                    if (state.accounts.isNotEmpty()) {
+                        ChipSelector(
+                            options = listOf("all" to stringResource(R.string.all)) +
+                                state.accounts.map { it.id.toString() to it.name },
+                            selectedId = accountFilter?.toString() ?: "all",
+                            onSelect = { accountFilter = it.toLongOrNull() },
+                        )
+                    }
+                    if (state.categories.isNotEmpty()) {
+                        ChipSelector(
+                            options = listOf("all" to stringResource(R.string.all)) +
+                                state.categories.filter { !it.archived }
+                                    .map { it.id.toString() to (categoryNames[it.id] ?: it.name) },
+                            selectedId = categoryFilter?.toString() ?: "all",
+                            onSelect = { categoryFilter = it.toLongOrNull() },
+                        )
+                    }
+                    val currencies = state.accounts.map { it.currency }.distinct()
+                    if (currencies.size > 1) {
+                        ChipSelector(
+                            options = listOf("all" to stringResource(R.string.all)) +
+                                currencies.map { it to it },
+                            selectedId = currencyFilter ?: "all",
+                            onSelect = { currencyFilter = if (it == "all") null else it },
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        NkTextField(
+                            fromText,
+                            { fromText = it },
+                            stringResource(R.string.filter_from),
+                            modifier = Modifier.weight(1f),
+                        )
+                        NkTextField(
+                            toText,
+                            { toText = it },
+                            stringResource(R.string.filter_to),
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
+            }
         }
         if (filtered.isEmpty()) {
-            NkEmptyState(stringResource(R.string.no_results))
+            item(key = "empty") { NkEmptyState(stringResource(R.string.no_results)) }
         } else {
-            filtered.groupBy { it.dateEpochDay }.forEach { (epochDay, group) ->
-                NkSectionTitle(env.date(LocalDate.ofEpochDay(epochDay)))
-                group.forEach { tx ->
+            groups.forEach { (epochDay, group) ->
+                item(key = "day_$epochDay") {
+                    NkSectionTitle(env.date(LocalDate.ofEpochDay(epochDay)))
+                }
+                items(group, key = { it.id }) { tx ->
                     TransactionRow(env, state, tx, onClick = { editing = tx })
                 }
             }
         }
-        Spacer(modifier = Modifier.height(72.dp))
     }
     if (adding) {
         TransactionForm(env, state, glassMode, null, onDismiss = { adding = false }) { tx ->

@@ -16,6 +16,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
+import app.nagikura.design.KakehashiBase
+import app.nagikura.design.NkSpacing
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,7 +33,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -55,16 +60,15 @@ fun IntroScreen(onFinished: () -> Unit) {
     var visible by remember { mutableStateOf(animationsOff) }
     val alpha by animateFloatAsState(
         targetValue = if (visible) 1f else 0f,
-        animationSpec = tween(durationMillis = if (animationsOff) 0 else 600),
+        animationSpec = tween(durationMillis = if (animationsOff) 0 else 360),
         label = "introFade",
     )
     LaunchedEffect(Unit) {
         visible = true
-        delay(1500)
+        delay(1150)
         onFinished()
     }
-    // The calligraphy is ivory: on light themes it sits on a dark scrim panel.
-    val scrim = if (tokens.dark) Color.Transparent else Color(0xE6000000)
+    // The ivory calligraphy uses a dark panel in all themes.
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -77,21 +81,25 @@ fun IntroScreen(onFinished: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(24.dp)
-                .alpha(alpha),
+                .widthIn(max = 296.dp)
+                .padding(horizontal = NkSpacing.screenHorizontal.dp)
+                .alpha(alpha)
+                .clip(RoundedCornerShape(NkSpacing.cardRadius.dp))
+                .background(tokens.surface)
+                .padding(NkSpacing.screenHorizontal.dp),
         ) {
             Box(
                 modifier = Modifier
-                    .background(scrim)
-                    .padding(24.dp),
+                    .clip(RoundedCornerShape(NkSpacing.buttonRadius.dp))
+                    .background(KakehashiBase.background)
+                    .padding(12.dp),
             ) {
                 Image(
                     painter = painterResource(R.drawable.ic_nagikura_calligraphy),
-                    contentDescription = stringResource(R.string.app_name),
+                    contentDescription = null,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(218.dp),
+                        .height(112.dp),
                 )
             }
             Spacer(modifier = Modifier.height(24.dp))
@@ -104,6 +112,7 @@ fun IntroScreen(onFinished: () -> Unit) {
             Text(
                 text = stringResource(R.string.app_tagline),
                 color = tokens.textSecondary,
+                textAlign = TextAlign.Center,
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(

@@ -6,6 +6,9 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,6 +17,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +45,9 @@ import app.nagikura.design.NkButton
 import app.nagikura.design.NkCard
 import app.nagikura.design.NkEmptyState
 import app.nagikura.design.NkListRow
+import app.nagikura.design.NkSpacing
+import app.nagikura.design.NkSectionMenu
+import app.nagikura.design.NkRouteFade
 import app.nagikura.design.NkSectionTitle
 import app.nagikura.design.NkTextField
 import app.nagikura.design.ReducedTransparencyRow
@@ -72,42 +80,54 @@ fun MoreScreen(
     onReplayIntro: () -> Unit,
     dao: app.nagikura.data.local.FinanceDao,
     container: app.nagikura.AppContainer,
+    section: String,
+    onSection: (String) -> Unit,
 ) {
-    var section by remember { mutableStateOf("debts") }
-    ScreenColumn {
-        ChipSelector(
-            options = listOf(
-                "debts" to stringResource(R.string.debts_title),
-                "splits" to stringResource(R.string.splits_title),
-                "reports" to stringResource(R.string.reports_title),
-                "sms" to stringResource(R.string.sms_title),
-                "settings" to stringResource(R.string.settings_title),
-            ),
-            selectedId = section,
-            onSelect = { section = it },
-        )
-        when (section) {
-            "debts" -> DebtsSection(env, state, glassMode, viewModel)
-            "splits" -> SplitsSection(env, state, glassMode, viewModel)
-            "reports" -> ReportsSection(env, state)
-            "sms" -> SmsSection(
-                env, state, glassMode, viewModel, settings, onSettingsChange, container,
-            )
-            else -> SettingsSection(
-                env = env,
-                state = state,
-                glassMode = glassMode,
-                settings = settings,
-                onSettingsChange = onSettingsChange,
-                selectedLanguage = selectedLanguage,
-                onLanguageSelected = onLanguageSelected,
-                selectedCalendar = selectedCalendar,
-                onCalendarSelected = onCalendarSelected,
-                onReplayIntro = onReplayIntro,
-                dao = dao,
+    Column {
+        Box(Modifier.padding(horizontal = NkSpacing.screenHorizontal.dp)) {
+            NkSectionMenu(
+                label = stringResource(R.string.choose_section),
+                options = listOf(
+                    "accounts" to stringResource(R.string.tab_accounts),
+                    "debts" to stringResource(R.string.debts_title),
+                    "splits" to stringResource(R.string.splits_title),
+                    "sms" to stringResource(R.string.sms_title),
+                    "settings" to stringResource(R.string.settings_title),
+                ),
+                selectedId = section,
+                onSelect = onSection,
             )
         }
-        Spacer(modifier = Modifier.height(72.dp))
+        key(section) {
+            NkRouteFade {
+                when (section) {
+                    "accounts" -> AccountsScreen(env, state, glassMode, viewModel)
+                    else -> ScreenColumn {
+                        when (section) {
+                            "debts" -> DebtsSection(env, state, glassMode, viewModel)
+                            "splits" -> SplitsSection(env, state, glassMode, viewModel)
+                            "sms" -> SmsSection(
+                                env, state, glassMode, viewModel, settings,
+                                onSettingsChange, container,
+                            )
+                            else -> SettingsSection(
+                                env = env,
+                                state = state,
+                                glassMode = glassMode,
+                                settings = settings,
+                                onSettingsChange = onSettingsChange,
+                                selectedLanguage = selectedLanguage,
+                                onLanguageSelected = onLanguageSelected,
+                                selectedCalendar = selectedCalendar,
+                                onCalendarSelected = onCalendarSelected,
+                                onReplayIntro = onReplayIntro,
+                                dao = dao,
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -366,47 +386,68 @@ private fun SettingsSection(
 ) {
     val tokens = LocalNkTokens.current
     var showGallery by remember { mutableStateOf(false) }
-    LanguageScreen(
-        selectedLanguage = selectedLanguage,
-        onLanguageSelected = onLanguageSelected,
-        selectedCalendar = selectedCalendar,
-        onCalendarSelected = onCalendarSelected,
+    var page by rememberSaveable { mutableStateOf("preferences") }
+    NkSectionMenu(
+        label = stringResource(R.string.settings_title),
+        options = listOf(
+            "preferences" to stringResource(R.string.preferences_title),
+            "appearance" to stringResource(R.string.appearance_title),
+            "privacy" to stringResource(R.string.settings_privacy),
+            "about" to stringResource(R.string.about_title),
+        ),
+        selectedId = page,
+        onSelect = { page = it },
     )
-    AppearancePicker(
-        selected = settings.appearance,
-        onSelect = { appearance ->
-            onSettingsChange { it.copy(appearance = appearance) }
-        },
-    )
-    ReducedTransparencyRow(
-        enabled = settings.reducedTransparency,
-        onChange = { enabled ->
-            onSettingsChange { it.copy(reducedTransparency = enabled) }
-        },
-    )
-    ThemePicker(
-        selectedThemeId = settings.themeId,
-        dark = tokens.dark,
-        onSelect = { themeId -> onSettingsChange { it.copy(themeId = themeId) } },
-        modifier = Modifier.height(420.dp),
-    )
-    RemindersSettings(settings, onSettingsChange)
-    LockSettings(settings, onSettingsChange)
-    BackupSection(env, state, dao)
-    NkSectionTitle(stringResource(R.string.about_title))
-    NkButton(
-        text = stringResource(R.string.replay_intro),
-        onClick = onReplayIntro,
-        primary = false,
-        modifier = Modifier.fillMaxWidth(),
-    )
-    NkButton(
-        text = stringResource(R.string.design_gallery),
-        onClick = { showGallery = !showGallery },
-        primary = false,
-        modifier = Modifier.fillMaxWidth(),
-    )
-    if (showGallery) DesignGallery(mode = glassMode)
+    when (page) {
+        "preferences" -> {
+            LanguageScreen(
+                selectedLanguage = selectedLanguage,
+                onLanguageSelected = onLanguageSelected,
+                selectedCalendar = selectedCalendar,
+                onCalendarSelected = onCalendarSelected,
+            )
+            RemindersSettings(settings, onSettingsChange)
+        }
+        "appearance" -> {
+            AppearancePicker(
+                selected = settings.appearance,
+                onSelect = { appearance ->
+                    onSettingsChange { it.copy(appearance = appearance) }
+                },
+            )
+            ReducedTransparencyRow(
+                enabled = settings.reducedTransparency,
+                onChange = { enabled ->
+                    onSettingsChange { it.copy(reducedTransparency = enabled) }
+                },
+            )
+            ThemePicker(
+                selectedThemeId = settings.themeId,
+                dark = tokens.dark,
+                onSelect = { themeId -> onSettingsChange { it.copy(themeId = themeId) } },
+                modifier = Modifier.height(420.dp),
+            )
+        }
+        "privacy" -> {
+            LockSettings(settings, onSettingsChange)
+            BackupSection(env, state, dao)
+        }
+        else -> {
+            NkButton(
+                text = stringResource(R.string.replay_intro),
+                onClick = onReplayIntro,
+                primary = false,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            NkButton(
+                text = stringResource(R.string.design_gallery),
+                onClick = { showGallery = !showGallery },
+                primary = false,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            if (showGallery) DesignGallery(mode = glassMode)
+        }
+    }
 }
 
 @Composable

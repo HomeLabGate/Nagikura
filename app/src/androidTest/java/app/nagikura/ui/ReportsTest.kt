@@ -13,7 +13,6 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
@@ -44,7 +43,8 @@ class ReportsTest {
         compose.onNodeWithTag("report_month_selected").assertTextEquals("November 2026")
         compose.onNodeWithTag("report_categories").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag("report_accounts").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("USD").performScrollTo().performClick()
+        compose.onNodeWithTag("section_menu").performScrollTo().performClick()
+        compose.onNodeWithTag("section_option_USD").performClick()
         assertNet(900, "USD", AppLanguage.ENGLISH)
         compose.onNodeWithTag("report_from").performScrollTo().performTextReplacement("bad")
         compose.onNodeWithTag("report_summary").assertDoesNotExist()
