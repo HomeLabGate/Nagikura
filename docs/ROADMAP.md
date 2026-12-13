@@ -80,3 +80,10 @@ Encrypted backup and restore, CSV export, app lock (biometric/PIN).
 - [x] [028 CSV export](../tasks/028-csv-export.md)
 - [x] [029 App lock with biometric or PIN](../tasks/029-app-lock.md)
 
+
+## v0.3.0 · Getting started and bank SMS alerts
+
+- Guided tour, replayable in More → About.
+- Optional new-message drafts and separate bank notification permission.
+- Notification actions for review or confirmed quick add to an unambiguous wallet.
+- GitHub release shortcut and public install guide.

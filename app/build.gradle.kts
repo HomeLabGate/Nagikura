@@ -14,8 +14,8 @@ android {
         applicationId = "app.nagikura"
         minSdk = 33
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -56,6 +56,8 @@ dependencies {
     implementation(libs.room.ktx)
     implementation(libs.sqlcipher)
     implementation(libs.biometric)
+    // Biometric pulls in legacy FragmentActivity, which rejects modern permission request codes.
+    implementation(libs.fragment)
     ksp(libs.room.compiler)
     debugImplementation(libs.compose.ui.test.manifest)
     testImplementation(libs.junit)

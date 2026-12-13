@@ -194,23 +194,11 @@ class FinanceViewModel(private val dao: FinanceDao) : ViewModel() {
     /** Confirming a draft is the only way it becomes a transaction. */
     fun confirmSmsDraft(draft: SmsDraftEntity, accountId: Long, categoryId: Long?) =
         viewModelScope.launch {
-            dao.insertTransaction(
-                TransactionEntity(
-                    type = draft.type,
-                    amountMinor = draft.amountMinor,
-                    currency = draft.currency,
-                    accountId = accountId,
-                    categoryId = categoryId,
-                    dateEpochDay = draft.dateEpochDay,
-                    note = draft.bank,
-                ),
+            dao.saveSmsDraft(
+                draft.id, accountId, categoryId, draft.amountMinor, draft.dateEpochDay,
+                expectedFingerprint = draft.fingerprint,
             )
-            dao.deleteSmsDraft(draft)
         }
-
-    fun updateSmsDraft(draft: SmsDraftEntity) = viewModelScope.launch {
-        dao.updateSmsDraft(draft)
-    }
 }
 
 class FinanceViewModelFactory(

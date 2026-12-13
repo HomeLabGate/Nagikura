@@ -36,6 +36,8 @@ data class AppSettings(
     val appearance: Appearance = Appearance.OLED_DARK,
     val reducedTransparency: Boolean = false,
     val smsReceiveEnabled: Boolean = false,
+    val smsAlertsEnabled: Boolean = false,
+    val tourSeen: Boolean = false,
     val reminderDaysBefore: Int = 1,
     val lockEnabled: Boolean = false,
     val lockDelayMinutes: Int = 0,
@@ -54,6 +56,8 @@ class SettingsRepository internal constructor(context: Context) {
             appearance = Appearance.fromStored(prefs[APPEARANCE]),
             reducedTransparency = prefs[REDUCED_TRANSPARENCY] ?: false,
             smsReceiveEnabled = prefs[SMS_RECEIVE] ?: false,
+            smsAlertsEnabled = prefs[SMS_ALERTS] ?: false,
+            tourSeen = prefs[TOUR_SEEN] ?: false,
             reminderDaysBefore = prefs[REMINDER_DAYS] ?: 1,
             lockEnabled = prefs[LOCK_ENABLED] ?: false,
             lockDelayMinutes = prefs[LOCK_DELAY] ?: 0,
@@ -69,6 +73,8 @@ class SettingsRepository internal constructor(context: Context) {
                 appearance = Appearance.fromStored(prefs[APPEARANCE]),
                 reducedTransparency = prefs[REDUCED_TRANSPARENCY] ?: false,
                 smsReceiveEnabled = prefs[SMS_RECEIVE] ?: false,
+                smsAlertsEnabled = prefs[SMS_ALERTS] ?: false,
+                tourSeen = prefs[TOUR_SEEN] ?: false,
                 reminderDaysBefore = prefs[REMINDER_DAYS] ?: 1,
                 lockEnabled = prefs[LOCK_ENABLED] ?: false,
                 lockDelayMinutes = prefs[LOCK_DELAY] ?: 0,
@@ -80,6 +86,8 @@ class SettingsRepository internal constructor(context: Context) {
             prefs[APPEARANCE] = next.appearance.storedValue
             prefs[REDUCED_TRANSPARENCY] = next.reducedTransparency
             prefs[SMS_RECEIVE] = next.smsReceiveEnabled
+            prefs[SMS_ALERTS] = next.smsAlertsEnabled
+            prefs[TOUR_SEEN] = next.tourSeen
             prefs[REMINDER_DAYS] = next.reminderDaysBefore
             prefs[LOCK_ENABLED] = next.lockEnabled
             prefs[LOCK_DELAY] = next.lockDelayMinutes
@@ -92,6 +100,8 @@ class SettingsRepository internal constructor(context: Context) {
         private val THEME = stringPreferencesKey("theme_id")
         private val APPEARANCE = stringPreferencesKey("appearance")
         private val REDUCED_TRANSPARENCY = booleanPreferencesKey("reduced_transparency")
+        private val SMS_ALERTS = booleanPreferencesKey("sms_alerts_enabled")
+        private val TOUR_SEEN = booleanPreferencesKey("tour_seen_v030")
         private val SMS_RECEIVE = booleanPreferencesKey("sms_receive_enabled")
         private val REMINDER_DAYS = intPreferencesKey("reminder_days_before")
         private val LOCK_ENABLED = booleanPreferencesKey("lock_enabled")

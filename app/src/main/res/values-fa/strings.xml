@@ -261,4 +261,26 @@
     <string name="loan_payment_invalid">بازپرداخت باید بیشتر از صفر و حداکثر برابر مانده باشد.</string>
     <string name="loan_delete_confirm">این قرض و بازپرداخت ثبت‌شده آن حذف شود؟</string>
     <string name="loan_balances_not_period">این مانده‌ها مربوط به همین لحظه‌اند، نه بازه زمانی گردش پول.</string>
+    <string name="check_updates">بررسی به‌روزرسانی در گیت‌هاب</string>
+    <string name="update_no_browser">مرورگری برای باز کردن صفحه انتشار پیدا نشد.</string>
+    <string name="tour_replay">نمایش دوباره راهنمای برنامه</string>
+    <string name="tour_progress">راهنمای سریع · %1$d از %2$d</string>
+    <string name="tour_skip">رد کردن</string>
+    <string name="tour_next">بعدی</string>
+    <string name="tour_done">پایان</string>
+    <string name="tour_home">موجودی‌ها و موارد پیش رو را ببینید. ابتدا یک کیف پول بسازید و سپس اولین تراکنش را ثبت کنید.</string>
+    <string name="tour_activity">درآمد، هزینه یا انتقال ثبت کنید. با جستجو و فیلترها تراکنش‌های قبلی را پیدا کنید.</string>
+    <string name="tour_plan">بودجه یا هدف پس‌انداز بسازید یا برای قبض‌ها یادآور تنظیم کنید.</string>
+    <string name="tour_reports">ورودی و خروجی پول را برای هر ارز ببینید. برای دیدن جمع هر ماه، روی آن بزنید.</string>
+    <string name="tour_people">در «بیشتر» قرض‌هایی را که گرفته یا داده‌اید و هزینه‌های مشترک را پیگیری کنید.</string>
+    <string name="tour_sms">در «بیشتر ← پیامک بانکی» می‌توانید پیش‌نویس و اعلان محلی را فعال کنید. ثبت دستی همیشه در دسترس است.</string>
+    <string name="tour_settings">در «بیشتر» پوسته، زبان یا تقویم را تغییر دهید، قفل یا پشتیبان تنظیم کنید یا به‌روزرسانی را بررسی کنید.</string>
+    <string name="sms_alert_channel">اعلان‌های پیامک بانکی</string>
+    <string name="sms_alert_title">پیش‌نویس جدید پیامک بانکی</string>
+    <string name="sms_alert_review_hint">برای بررسی این مورد ناگیکورا را باز کنید.</string>
+    <string name="sms_alert_amount">%1$s · %2$s %3$s</string>
+    <string name="sms_quick_add">ثبت سریع</string>
+    <string name="sms_alert_explain">اعلان اختیاری برای پیامک بانکی پشتیبانی‌شده یک پیش‌نویس نشان می‌دهد. ثبت سریع مبلغ را نشان می‌دهد و فقط با یک کیف پول هم‌ارز و قفل خاموش فعال است. تا زمانی که روی دکمه نزنید، چیزی ثبت نمی‌شود.</string>
+    <string name="sms_open_settings">باز کردن تنظیمات برنامه در اندروید</string>
+    <string name="sms_import_failed">خواندن پیامک ممکن نبود. مجوز اندروید را بررسی کنید و دوباره تلاش کنید.</string>
 </resources>

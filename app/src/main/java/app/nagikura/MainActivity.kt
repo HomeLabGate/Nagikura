@@ -2,6 +2,7 @@
 // Copyright (C) 2026 Pourya FA
 package app.nagikura
 
+import android.content.Intent
 import android.os.Bundle
 import android.os.PowerManager
 import android.view.WindowManager
@@ -74,6 +75,9 @@ import app.nagikura.lock.LockTiming
 import app.nagikura.lock.PinHasher
 import app.nagikura.reminders.ReminderScheduler
 import app.nagikura.settings.AppSettings
+import app.nagikura.sms.SmsAlerts
+import app.nagikura.ui.TourCard
+import app.nagikura.ui.tourSteps
 import app.nagikura.ui.HomeScreen
 import app.nagikura.ui.MoreScreen
 import app.nagikura.ui.PlanScreen
@@ -84,15 +88,31 @@ import app.nagikura.ui.UiEnv
 import kotlinx.coroutines.launch
 
 class MainActivity : FragmentActivity() {
+    private var requestedDraft by mutableStateOf<Long?>(null)
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        readNotification(intent)
+    }
+
+    private fun readNotification(intent: Intent) {
+        requestedDraft = intent.getLongExtra(SmsAlerts.REVIEW_DRAFT, -1).takeIf { it > 0 }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        readNotification(intent)
         val container = (application as NagikuraApplication).container
         val systemLocales = List(resources.configuration.locales.size()) { index ->
             resources.configuration.locales[index]
         }
         setContent {
-            NagikuraRoot(container, systemLocales, this)
+            NagikuraRoot(container, systemLocales, this, requestedDraft) {
+                intent.removeExtra(SmsAlerts.REVIEW_DRAFT)
+                requestedDraft = null
+            }
         }
     }
 }
@@ -102,6 +122,8 @@ private fun NagikuraRoot(
     container: AppContainer,
     systemLocales: List<java.util.Locale>,
     activity: FragmentActivity,
+    requestedDraft: Long?,
+    onDraftOpened: () -> Unit,
 ) {
     val scope = rememberCoroutineScope()
     val languageViewModel: LanguageViewModel = viewModel(
@@ -164,6 +186,8 @@ private fun NagikuraRoot(
                             }
                         },
                         dao = financeDao,
+                        requestedDraft = requestedDraft,
+                        onDraftOpened = onDraftOpened,
                     )
                 }
             }
@@ -183,6 +207,8 @@ private fun NagikuraContent(
     settings: AppSettings,
     onSettingsChange: ((AppSettings) -> AppSettings) -> Unit,
     dao: app.nagikura.data.local.FinanceDao,
+    requestedDraft: Long?,
+    onDraftOpened: () -> Unit,
 ) {
     val context = LocalContext.current
     val financeViewModel: FinanceViewModel = viewModel(
@@ -210,6 +236,13 @@ private fun NagikuraContent(
     val tabState = rememberSaveableStateHolder()
     var startupIntroDone by rememberSaveable { mutableStateOf(false) }
     var replayIntro by rememberSaveable { mutableStateOf(false) }
+    var tourIndex by rememberSaveable {
+        mutableStateOf(if (settings.tourSeen || requestedDraft != null) -1 else 0)
+    }
+    fun endTour() {
+        tourIndex = -1
+        onSettingsChange { it.copy(tourSeen = true) }
+    }
     var unlocked by remember { mutableStateOf(false) }
     var lastBackgroundAt by remember { mutableLongStateOf(0L) }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -234,6 +267,11 @@ private fun NagikuraContent(
             unlocked = true
         }
     }
+    LaunchedEffect(settings.smsReceiveEnabled, settings.smsAlertsEnabled, settings.lockEnabled) {
+        if (!settings.smsReceiveEnabled || !settings.smsAlertsEnabled || settings.lockEnabled) {
+            SmsAlerts.cancelAll(context)
+        }
+    }
     // Re-arm bill reminders whenever rules or the reminder setting change.
     LaunchedEffect(state.recurring, settings.reminderDaysBefore) {
         ReminderScheduler.scheduleAll(context, state.recurring, settings.reminderDaysBefore)
@@ -250,6 +288,14 @@ private fun NagikuraContent(
         delayMinutes = settings.lockDelayMinutes,
         alreadyUnlockedThisSession = unlocked,
     )
+    LaunchedEffect(locked, requestedDraft) {
+        if (!locked && requestedDraft != null) {
+            startupIntroDone = true
+            replayIntro = false
+            tourIndex = -1
+            tab = "more"
+        }
+    }
     when {
         locked -> {
             LockScreen(
@@ -323,12 +369,25 @@ private fun NagikuraContent(
                                     selectedCalendar = selectedCalendar,
                                     onCalendarSelected = onCalendarSelected,
                                     onReplayIntro = { replayIntro = true },
+                                    onReplayTour = { tourIndex = 0; tab = "home" },
+                                    requestedSmsDraft = requestedDraft,
+                                    onSmsDraftOpened = onDraftOpened,
                                     dao = dao,
                                     container = container,
                                     openAccounts = openAccountsInMore,
                                     onAccountsOpened = { openAccountsInMore = false },
                                 )
                             }
+                        }
+                    }
+                }
+                if (tourIndex in tourSteps.indices && requestedDraft == null) {
+                    TourCard(tourIndex, onSkip = ::endTour) {
+                        if (tourIndex == tourSteps.lastIndex) {
+                            endTour()
+                        } else {
+                            tourIndex++
+                            tab = tourSteps[tourIndex].tab
                         }
                     }
                 }

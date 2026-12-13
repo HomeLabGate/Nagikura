@@ -94,4 +94,34 @@ class SmsParserTest {
         )
         assertFalse(SmsParsers.looksDuplicate(first, emptyList()))
     }
+    @Test
+    fun `OTP and balance-only texts cannot become drafts`() {
+        assertNull(SmsParsers.parse("BankMellat", "خرید: رمز پویا 2468 مبلغ 500 ریال", received))
+        assertNull(SmsParsers.parse("BankMellat", "برداشت موجودی: 6,000 ریال", received))
+    }
+
+    @Test
+    fun `irrelevant mentions and sender substrings are not trusted`() {
+        assertNull(SmsParsers.parse("notmellat", "amount 7 rial withdrawal", received))
+        assertNull(SmsParsers.parse("friend", "I saw بانک ملت خرید مبلغ 500 ریال", received))
+        assertTrue(SmsParsers.isRecognizedSender("BankMellat", "Mellat"))
+        assertFalse(SmsParsers.isRecognizedSender("BankMellat", "Melli"))
+    }
+
+    @Test
+    fun `same amount twice in a day can produce two drafts`() {
+        val parsed = requireNotNull(SmsParsers.parse(
+            "BankMellat", "برداشت مبلغ 1,000 ریال", received,
+        ))
+        assertFalse(SmsParsers.fingerprint("BankMellat", parsed, received) ==
+            SmsParsers.fingerprint("BankMellat", parsed, received + 30000))
+        assertEquals(SmsParsers.fingerprint("BankMellat", parsed, received),
+            SmsParsers.fingerprint("BankMellat", parsed, received))
+    }
+
+    @Test
+    fun `toman conversion cannot overflow`() {
+        assertNull(SmsNormalization.amountToRials(Long.MAX_VALUE.toString(), "toman"))
+    }
+
 }

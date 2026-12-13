@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 864 280" role="img"
+     aria-labelledby="title description">
+  <title id="title">A quiet view of your money</title>
+  <desc id="description">Three illustrations: a daily ledger, a money flow chart, and a bank SMS draft with review and quick add.</desc>
+  <rect width="864" height="280" rx="24" fill="#090c0a"/>
+  <g font-family="system-ui,sans-serif">
+    <g fill="#111714" stroke="#435047">
+      <rect x="22" y="25" width="260" height="230" rx="16"/>
+      <rect x="302" y="25" width="260" height="230" rx="16"/>
+      <rect x="582" y="25" width="260" height="230" rx="16"/>
+    </g>
+    <g fill="#c9bda9" font-size="14" letter-spacing="2">
+      <text x="43" y="60">01 / RECORD</text>
+      <text x="323" y="60">02 / REVIEW</text>
+      <text x="603" y="60">03 / OPTIONAL</text>
+    </g>
+    <g fill="#f1e9da" font-size="23" font-family="Georgia,serif">
+      <text x="43" y="96">Your daily ledger</text>
+      <text x="323" y="96">Money in &amp; out</text>
+      <text x="603" y="96">Bank SMS drafts</text>
+    </g>
+    <g font-size="15" fill="#deddd1">
+      <text x="61" y="142">Income</text>
+      <text x="61" y="174">Expense</text>
+      <text x="61" y="206">Transfer</text>
+      <text x="603" y="147">You decide what to save.</text>
+    </g>
+    <g stroke-width="3" stroke-linecap="round">
+      <path stroke="#92bc9d" d="M41 136h11m-5.5-5.5v11"/>
+      <path stroke="#cf796b" d="M41 168h11"/>
+      <path stroke="#c9bda9" d="M41 200h11"/>
+    </g>
+    <path fill="none" stroke="#59675e" d="M323 213h218"/>
+    <g fill="#92bc9d">
+      <rect x="338" y="169" width="24" height="43" rx="4"/>
+      <rect x="404" y="148" width="24" height="64" rx="4"/>
+      <rect x="470" y="125" width="24" height="87" rx="4"/>
+    </g>
+    <g fill="#cf796b">
+      <rect x="368" y="187" width="24" height="25" rx="4"/>
+      <rect x="434" y="178" width="24" height="34" rx="4"/>
+      <rect x="500" y="167" width="24" height="45" rx="4"/>
+    </g>
+    <rect x="603" y="170" width="95" height="37" rx="18" fill="#27352d"/>
+    <rect x="705" y="170" width="116" height="37" rx="18" fill="#a5cbb0"/>
+    <text x="650" y="194" text-anchor="middle" fill="#f1e9da" font-size="15">Review</text>
+    <text x="763" y="194" text-anchor="middle" fill="#0c160f" font-size="15">Quick add</text>
+  </g>
+</svg>

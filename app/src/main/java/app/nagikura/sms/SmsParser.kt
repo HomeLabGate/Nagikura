@@ -41,7 +41,7 @@ object SmsNormalization {
         val digits = numberText.replace(",", "").replace(" ", "")
         val value = digits.toLongOrNull() ?: return null
         return if (unit != null && (unit.contains("تومان") || unit.lowercase() == "toman")) {
-            value * 10
+            if (value > Long.MAX_VALUE / 10) null else value * 10
         } else {
             value
         }
@@ -59,6 +59,7 @@ abstract class IranianBankParser(override val bank: String) : SmsParser {
         return try {
             val text = SmsNormalization.normalize(body)
             if (!matches(sender, text)) return null
+            if (otpPattern.containsMatchIn(text)) return null
             val type = detectType(text) ?: return null
             val amount = extractAmount(text) ?: return null
             if (amount <= 0) return null
@@ -76,6 +77,11 @@ abstract class IranianBankParser(override val bank: String) : SmsParser {
             null
         }
     }
+
+    private val otpPattern = Regex(
+        "\\b(?:otp|verification code|one[- ]time password)\\b|رمز پویا|کد تایید|کد تأیید",
+        RegexOption.IGNORE_CASE,
+    )
 
     private fun detectType(text: String): String? {
         val lower = text.lowercase()
@@ -111,9 +117,14 @@ abstract class IranianBankParser(override val bank: String) : SmsParser {
                 labelled.groupValues.getOrNull(2),
             )
         }
+        // A balance without a transaction amount is not a transaction.
+        val beforeBalance = text.split(
+            Regex("(?:موجودی|مانده|balance)[:\\s]*[0-9]", RegexOption.IGNORE_CASE),
+            limit = 2,
+        ).first()
         val withUnit = Regex(
             "([0-9][0-9,]*)\\s*(ریال|تومان)",
-        ).find(text) ?: return null
+        ).find(beforeBalance) ?: return null
         return SmsNormalization.amountToRials(withUnit.groupValues[1], withUnit.groupValues[2])
     }
 
@@ -175,10 +186,19 @@ class NamedBankParser(
     private val bodyHints: List<String>,
 ) : IranianBankParser(bank) {
     override fun matches(sender: String, normalizedBody: String): Boolean {
-        val senderLower = sender.lowercase()
-        val bodyLower = normalizedBody.lowercase()
-        return senderHints.any { senderLower.contains(it.lowercase()) } ||
-            bodyHints.any { normalizedBody.contains(it) || bodyLower.contains(it.lowercase()) }
+        return recognizesSender(sender) || bodyHints.any {
+            val label = it.lowercase()
+            val body = normalizedBody.lowercase()
+            body == label || body.startsWith("$label ") || body.startsWith("$label:") ||
+                (label.startsWith("بانک ") && body.endsWith(" $label"))
+        }
+    }
+
+    fun recognizesSender(sender: String): Boolean {
+        val senderLower = sender.trim().lowercase()
+        return senderHints.any {
+            senderLower == it.lowercase() || senderLower == "bank" + it.lowercase()
+        }
     }
 }
 
@@ -238,8 +258,10 @@ object SmsParsers {
 
     fun parse(sender: String, body: String, receivedAtMillis: Long): ParsedSms? {
         val normalized = SmsNormalization.normalize(body)
-        return all.firstOrNull { it.matches(sender, normalized) }
-            ?.parse(sender, body, receivedAtMillis)
+        val parser = all.filterIsInstance<NamedBankParser>()
+            .firstOrNull { it.recognizesSender(sender) }
+            ?: all.firstOrNull { it.matches(sender, normalized) }
+        return parser?.parse(sender, body, receivedAtMillis)
     }
 
     /** Only messages from known bank senders or with a bank signature are parsed. */
@@ -248,8 +270,11 @@ object SmsParsers {
         return all.any { it.matches(sender, normalized) }
     }
 
-    /** Stable fingerprint for duplicate detection across receive and import. */
-    fun fingerprint(sender: String, parsed: ParsedSms): String {
+    fun isRecognizedSender(sender: String, bank: String): Boolean =
+        all.filterIsInstance<NamedBankParser>().any { it.bank == bank && it.recognizesSender(sender) }
+
+    /** When a timestamp is present, identical purchases on the same day are distinct. */
+    fun fingerprint(sender: String, parsed: ParsedSms, atMillis: Long? = null): String {
         val material = listOf(
             sender.lowercase(),
             parsed.bank,
@@ -259,7 +284,10 @@ object SmsParsers {
             parsed.date.toEpochDay().toString(),
             parsed.balanceMinor?.toString() ?: "",
             parsed.accountHint ?: "",
-        ).joinToString("|")
+        ).let { parts ->
+            // The provider's received time and the PDU's sent time are not necessarily identical.
+            if (atMillis == null) parts else parts + (atMillis / 1000).toString()
+        }.joinToString("|")
         val digest = MessageDigest.getInstance("SHA-256")
             .digest(material.toByteArray(Charsets.UTF_8))
         return digest.joinToString("") { "%02x".format(it) }

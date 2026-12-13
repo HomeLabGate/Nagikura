@@ -2,25 +2,33 @@
 // Copyright (C) 2026 Pourya FA
 package app.nagikura.sms
 
+import android.Manifest
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.provider.Telephony
+import androidx.core.content.ContextCompat
+import app.nagikura.AppContainer
 import app.nagikura.NagikuraApplication
+import app.nagikura.data.local.FinanceDao
 import app.nagikura.data.local.SmsDraftEntity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
-/** Turns a parsed SMS into a review-queue draft. Returns true when inserted. */
-suspend fun insertDraft(
-    container: app.nagikura.AppContainer,
+/** Returns an encrypted queue draft only when it was newly inserted. */
+internal suspend fun insertDraft(
+    dao: FinanceDao,
     sender: String,
     body: String,
     receivedAtMillis: Long,
-): Boolean {
-    val parsed = SmsParsers.parse(sender, body, receivedAtMillis) ?: return false
-    val existing = container.financeDao.allTransactions().map {
-        Triple(it.type, it.amountMinor, it.dateEpochDay)
+    sentAtMillis: Long = receivedAtMillis,
+): SmsDraftEntity? {
+    val parsed = SmsParsers.parse(sender, body, receivedAtMillis) ?: return null
+    val day = parsed.date.toEpochDay()
+    val fingerprint = SmsParsers.fingerprint(sender, parsed, sentAtMillis)
+    if (dao.hasSmsDraft(receivedAtMillis, SmsParsers.fingerprint(sender, parsed))) {
+        return null
     }
     val draft = SmsDraftEntity(
         sender = sender,
@@ -30,12 +38,13 @@ suspend fun insertDraft(
         currency = parsed.currency,
         accountHint = parsed.accountHint,
         balanceMinor = parsed.balanceMinor,
-        dateEpochDay = parsed.date.toEpochDay(),
+        dateEpochDay = day,
         receivedAtMillis = receivedAtMillis,
-        fingerprint = SmsParsers.fingerprint(sender, parsed),
-        duplicate = SmsParsers.looksDuplicate(parsed, existing),
+        fingerprint = fingerprint,
+        duplicate = dao.hasSmsMatch(parsed.type, parsed.currency, parsed.amountMinor, day),
     )
-    return container.financeDao.insertSmsDraft(draft) != -1L
+    val id = dao.insertSmsDraft(draft)
+    return if (id > 0) draft.copy(id = id) else null
 }
 
 /**
@@ -45,6 +54,9 @@ suspend fun insertDraft(
 class SmsReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Telephony.Sms.Intents.SMS_RECEIVED_ACTION) return
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECEIVE_SMS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) return
         val messages = Telephony.Sms.Intents.getMessagesFromIntent(intent) ?: return
         val pending = goAsync()
         val appContext = context.applicationContext
@@ -57,16 +69,18 @@ class SmsReceiver : BroadcastReceiver() {
                     messages.groupBy { it.originatingAddress ?: "" }
                         .forEach { (sender, parts) ->
                             val body = parts.joinToString("") { it.messageBody ?: "" }
-                            if (SmsParsers.isKnownBankSender(sender, body)) {
-                                insertDraft(
-                                    container,
-                                    sender,
-                                    body,
-                                    parts.first().timestampMillis,
+                            val draft = insertDraft(
+                                container.financeDao, sender, body, parts.first().timestampMillis,
+                            )
+                            if (draft != null && settings.smsAlertsEnabled) {
+                                SmsAlerts.show(
+                                    appContext, container.financeDao, draft, settings.lockEnabled,
                                 )
                             }
                         }
                 }
+            } catch (_: Exception) {
+                // No message, parser data, or financial information is logged.
             } finally {
                 pending.finish()
             }
@@ -80,17 +94,19 @@ data class ImportResult(val imported: Int, val skippedDuplicates: Int, val scann
 object SmsImport {
     suspend fun import(
         context: Context,
-        container: app.nagikura.AppContainer,
+        container: AppContainer,
         fromMillis: Long,
         toMillis: Long,
         onProgress: (Int) -> Unit = {},
     ): ImportResult {
+        val dao = container.financeDao
         var imported = 0
         var skipped = 0
         var scanned = 0
         val cursor = context.contentResolver.query(
             Telephony.Sms.Inbox.CONTENT_URI,
-            arrayOf(Telephony.Sms.ADDRESS, Telephony.Sms.BODY, Telephony.Sms.DATE),
+            arrayOf(Telephony.Sms.ADDRESS, Telephony.Sms.BODY, Telephony.Sms.DATE,
+                Telephony.Sms.DATE_SENT),
             "${Telephony.Sms.DATE} BETWEEN ? AND ?",
             arrayOf(fromMillis.toString(), toMillis.toString()),
             "${Telephony.Sms.DATE} ASC",
@@ -99,14 +115,15 @@ object SmsImport {
             val addressIndex = it.getColumnIndexOrThrow(Telephony.Sms.ADDRESS)
             val bodyIndex = it.getColumnIndexOrThrow(Telephony.Sms.BODY)
             val dateIndex = it.getColumnIndexOrThrow(Telephony.Sms.DATE)
+            val sentIndex = it.getColumnIndexOrThrow(Telephony.Sms.DATE_SENT)
             while (it.moveToNext()) {
                 scanned++
                 if (scanned % 50 == 0) onProgress(scanned)
                 val sender = it.getString(addressIndex) ?: continue
                 val body = it.getString(bodyIndex) ?: continue
                 val date = it.getLong(dateIndex)
-                if (!SmsParsers.isKnownBankSender(sender, body)) continue
-                if (insertDraft(container, sender, body, date)) {
+                val sent = it.getLong(sentIndex).takeIf { value -> value > 0 } ?: date
+                if (insertDraft(dao, sender, body, date, sent) != null) {
                     imported++
                 } else if (SmsParsers.parse(sender, body, date) != null) {
                     skipped++
