@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Pourya FA
 package app.nagikura.design
 
-/** All 20 Liquid Glass palettes, values copied from the guide PDF. */
+/** The 20 Liquid Glass palettes. Emerald Capital uses a custom warm light surface. */
 object NkPalettes {
     val all: List<NkPalette> = listOf(
         NkPalette(
@@ -55,12 +55,12 @@ object NkPalettes {
             description = "Trustworthy and fresh; banking, budgeting, expense " +
                 "tracking, wealth management, and financial dashboards.",
             light = PaletteCore(
-                background = "#F0F7F3",
-                surface = "#FFFFFF",
+                background = "#F4EDE1",
+                surface = "#FAF5EA",
                 primary = "#087F5B",
                 secondary = "#0F766E",
                 accent = "#D6A84F",
-                highlight = "#D8F1E3",
+                highlight = "#E0E9D8",
             ),
             dark = PaletteCore(
                 background = "#000000",

@@ -195,7 +195,7 @@ private fun NagikuraContent(
     }
     val mode: GlassMode = glassMode(settings.reducedTransparency, batterySaver)
     var tab by rememberSaveable { mutableStateOf("home") }
-    var moreSection by rememberSaveable { mutableStateOf("accounts") }
+    var openAccountsInMore by remember { mutableStateOf(false) }
     var showAddTransaction by rememberSaveable { mutableStateOf(false) }
     val tabState = rememberSaveableStateHolder()
     var startupIntroDone by rememberSaveable { mutableStateOf(false) }
@@ -285,7 +285,7 @@ private fun NagikuraContent(
                                         tab = "transactions"
                                     },
                                     onAccounts = {
-                                        moreSection = "accounts"
+                                        openAccountsInMore = true
                                         tab = "more"
                                     },
                                 )
@@ -315,8 +315,8 @@ private fun NagikuraContent(
                                     onReplayIntro = { replayIntro = true },
                                     dao = dao,
                                     container = container,
-                                    section = moreSection,
-                                    onSection = { moreSection = it },
+                                    openAccounts = openAccountsInMore,
+                                    onAccountsOpened = { openAccountsInMore = false },
                                 )
                             }
                         }

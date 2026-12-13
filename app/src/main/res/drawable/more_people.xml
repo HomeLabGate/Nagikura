@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Copyright (C) 2026 Pourya FA -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:pathData="M9,11A3,3 0,1 0,9 5A3,3 0,1 0,9 11M3,20V17Q3,14 6,14H12Q15,14 15,17V20M16,5A3,3 0,0 1,16 11M17,14Q21,14 21,17V20"
+        android:strokeColor="#FFFFFFFF" android:strokeWidth="1.65"
+        android:strokeLineJoin="round" android:strokeLineCap="round" />
+</vector>

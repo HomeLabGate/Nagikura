@@ -218,3 +218,12 @@ Android limits (minSdk 33):
   and their visibility are still controlled by Android.
 - On a cold start the original README calligraphy writes itself, then stamps the seal.
   Tap to skip, or replay from About. With system animations off, the ink is already drawn.
+
+The dock keeps touch targets fixed while the fully rounded active pill slides and the selected icon
+briefly tips and settles. It follows Android's animation scale. Popups match the width
+of their controls. More is one scrolling list: tap a row to unfold or collapse its
+controls. Appearance and Themes have separate rows, with palette previews in the same list.
+
+The default Emerald Capital light mode uses a warm cream canvas and milk-toned cards.
+Dark-mode financial gains and losses use pure green and red; light mode uses deeper
+shades of those same hues for amount and chart contrast. Signs and labels remain visible.
