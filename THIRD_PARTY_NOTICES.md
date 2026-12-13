@@ -30,3 +30,13 @@ License. Its copyright and license text are available from the upstream project 
 ## JUnit 4
 
 JUnit 4 is used for JVM unit tests and is distributed under the Eclipse Public License 1.0.
+
+## AndroidX Biometric
+
+AndroidX Biometric provides fingerprint/face unlock for the app lock and is distributed
+under the Apache License 2.0.
+
+## Vazirmatn font
+
+The bundled Vazirmatn font (Regular, Medium, Bold) is distributed under the SIL Open Font
+License 1.1. Its license text is in `docs/licenses/Vazirmatn-OFL.txt`.

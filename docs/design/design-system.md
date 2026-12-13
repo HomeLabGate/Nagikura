@@ -203,3 +203,27 @@ Android limits (minSdk 33):
 - Saturation boost (`saturate(180%)` in the guide's CSS) can be done with a `ColorMatrix`
   color filter on the blurred layer; optional.
 - Keep blur radii modest on the A54 and check scrolling stays smooth.
+
+### Everyday navigation
+
+- **Home** puts balances and the next action first. A new user can go straight to
+  Accounts, and users with an active account can add a transaction immediately.
+- **Activity** is the dated journal. Search stays visible and optional filters
+  fold away without clearing the selection. The list composes visible rows only.
+- **Plan** switches among budgets, recurring bills, and savings goals.
+- **Reports** is a first-level tab. The currency menu does not mix currencies.
+- **More** groups accounts, debts, splits, bank SMS, and settings. Settings are
+  split into preferences, appearance, privacy/data, and about.
+- Keep actions inside Android's safe drawing area. System notification banners
+  and their visibility are still controlled by Android.
+- On a cold start the original README calligraphy writes itself, then stamps the seal.
+  Tap to skip, or replay from About. With system animations off, the ink is already drawn.
+
+The dock keeps touch targets fixed while the fully rounded active pill slides and the selected icon
+briefly tips and settles. It follows Android's animation scale. Popups match the width
+of their controls. More is one scrolling list: tap a row to unfold or collapse its
+controls. Appearance and Themes have separate rows, with palette previews in the same list.
+
+The default Emerald Capital light mode uses a warm cream canvas and milk-toned cards.
+Dark-mode financial gains and losses use pure green and red; light mode uses deeper
+shades of those same hues for amount and chart contrast. Signs and labels remain visible.

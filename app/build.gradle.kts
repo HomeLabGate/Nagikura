@@ -55,6 +55,7 @@ dependencies {
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
     implementation(libs.sqlcipher)
+    implementation(libs.biometric)
     ksp(libs.room.compiler)
     debugImplementation(libs.compose.ui.test.manifest)
     testImplementation(libs.junit)

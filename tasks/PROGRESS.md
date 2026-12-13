@@ -25,53 +25,53 @@ finished task in the milestone's draft pull request body, not in commit messages
   — 2026-12-13 — unit tests. Database instrumentation passed on the A54 (API 37).
 - [x] 004 [Persian and English, RTL support](004-i18n-rtl.md) — 2026-12-13 — unit tests
   A54 live language switching, digits and layout direction passed in both languages.
-- [ ] 005 [Jalali and Gregorian date utilities](005-date-utilities.md)
-- [ ] 006 [Theme tokens: Kakehashi base and Liquid Glass palettes](006-theme-tokens.md)
-- [ ] 007 [Theme engine and settings picker](007-theme-engine-picker.md)
-- [ ] 008 [Glass surface components](008-glass-surfaces.md)
-- [ ] 030 [Branded intro screen with the calligraphy](030-branded-intro.md)
+- [x] 005 [Jalali and Gregorian date utilities](005-date-utilities.md) — 2026-12-13 — unit tests
+- [x] 006 [Theme tokens: Kakehashi base and Liquid Glass palettes](006-theme-tokens.md) — 2026-12-13 — unit tests
+- [x] 007 [Theme engine and settings picker](007-theme-engine-picker.md) — 2026-12-13 — unit tests
+- [x] 008 [Glass surface components](008-glass-surfaces.md) — 2026-12-13 — unit tests
+- [x] 030 [Branded intro screen with the calligraphy](030-branded-intro.md) — 2026-12-13 — unit tests
 
 ## M2 Accounts and transactions
 
-- [ ] 009 [Accounts: cash, bank card, wallet, any currency](009-accounts.md)
-- [ ] 010 [Categories with default sets in both languages](010-categories.md)
-- [ ] 011 [Income, expense and transfer](011-transactions.md)
-- [ ] 012 [Transaction list, search and filters](012-transaction-list.md)
+- [x] 009 [Accounts: cash, bank card, wallet, any currency](009-accounts.md) — 2026-12-13 — unit tests
+- [x] 010 [Categories with default sets in both languages](010-categories.md) — 2026-12-13 — unit tests
+- [x] 011 [Income, expense and transfer](011-transactions.md) — 2026-12-13 — unit tests
+- [x] 012 [Transaction list, search and filters](012-transaction-list.md) — 2026-12-13 — unit tests
 
 ## M3 Budgets
 
-- [ ] 013 [Monthly budgets per category and currency](013-budgets.md)
-- [ ] 014 [Budget progress and warnings](014-budget-progress.md)
+- [x] 013 [Monthly budgets per category and currency](013-budgets.md) — 2026-12-13 — unit tests
+- [x] 014 [Budget progress and warnings](014-budget-progress.md) — 2026-12-13 — unit tests
 
 ## M4 Recurring bills and savings goals
 
-- [ ] 015 [Recurring bills and subscriptions](015-recurring.md)
-- [ ] 016 [Reminders for bills](016-reminders.md)
-- [ ] 017 [Savings goals](017-savings-goals.md)
+- [x] 015 [Recurring bills and subscriptions](015-recurring.md) — 2026-12-13 — unit tests
+- [x] 016 [Reminders for bills](016-reminders.md) — 2026-12-13 — unit tests
+- [x] 017 [Savings goals](017-savings-goals.md) — 2026-12-13 — unit tests
 
 ## M5 Debts, loans and splitting
 
-- [ ] 018 [Debts, loans and installments](018-debts.md)
-- [ ] 019 [Splitting costs with friends](019-splitting.md)
+- [x] 018 [Debts, loans and installments](018-debts.md) — 2026-12-13 — unit tests
+- [x] 019 [Splitting costs with friends](019-splitting.md) — 2026-12-13 — unit tests
 
 ## M6 Reports and charts
 
-- [ ] 020 [Report data by month, category and account](020-reports-data.md)
-- [ ] 021 [Report charts](021-charts.md)
+- [x] 020 [Report data by month, category and account](020-reports-data.md) — 2026-12-13 — unit tests
+- [x] 021 [Report charts](021-charts.md) — 2026-12-13 — unit tests
 
 ## M7 Bank SMS
 
-- [ ] 022 [Bank SMS parser framework](022-sms-parser-framework.md)
-- [ ] 023 [Iranian bank formats from synthetic samples](023-iranian-bank-formats.md)
-- [ ] 024 [SMS review queue](024-sms-review-queue.md)
-- [ ] 025 [Read new bank SMS automatically](025-receive-sms.md)
-- [ ] 026 [One-time import of old bank SMS](026-sms-import.md)
+- [x] 022 [Bank SMS parser framework](022-sms-parser-framework.md) — 2026-12-13 — unit tests
+- [x] 023 [Iranian bank formats from synthetic samples](023-iranian-bank-formats.md) — 2026-12-13 — unit tests
+- [x] 024 [SMS review queue](024-sms-review-queue.md) — 2026-12-13 — unit tests
+- [x] 025 [Read new bank SMS automatically](025-receive-sms.md) — 2026-12-13 — unit tests
+- [x] 026 [One-time import of old bank SMS](026-sms-import.md) — 2026-12-13 — unit tests
 
 ## M8 Backup and privacy
 
-- [ ] 027 [Encrypted backup and restore](027-backup-restore.md)
-- [ ] 028 [CSV export](028-csv-export.md)
-- [ ] 029 [App lock with biometric or PIN](029-app-lock.md)
+- [x] 027 [Encrypted backup and restore](027-backup-restore.md) — 2026-12-13 — unit tests
+- [x] 028 [CSV export](028-csv-export.md) — 2026-12-13 — unit tests
+- [x] 029 [App lock with biometric or PIN](029-app-lock.md) — 2026-12-13 — unit tests
 
 ## Blocked
 

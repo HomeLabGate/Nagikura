@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -25,11 +24,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import app.nagikura.R
+import app.nagikura.date.AppCalendar
+import app.nagikura.date.NagikuraDates
+import java.time.LocalDate
 
 @Composable
 internal fun LanguageScreen(
     selectedLanguage: AppLanguage,
     onLanguageSelected: (AppLanguage) -> Unit,
+    selectedCalendar: AppCalendar = AppCalendar.GREGORIAN,
+    onCalendarSelected: (AppCalendar) -> Unit = {},
 ) {
     val configuration = LocalConfiguration.current
     val systemLocales = List(configuration.locales.size()) { index ->
@@ -44,9 +48,9 @@ internal fun LanguageScreen(
     CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(24.dp),
-            verticalArrangement = Arrangement.Center,
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
+            verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
@@ -85,9 +89,54 @@ internal fun LanguageScreen(
                 ),
                 modifier = Modifier.testTag("language_digit_preview"),
             )
+            Spacer(modifier = Modifier.height(24.dp))
+            Text(
+                text = stringResource(R.string.calendar_setting_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("calendar_options"),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                AppCalendar.entries.forEach { calendar ->
+                    FilterChip(
+                        selected = calendar == selectedCalendar,
+                        onClick = { onCalendarSelected(calendar) },
+                        label = { Text(text = calendarLabel(calendar)) },
+                        modifier = Modifier
+                            .defaultMinSize(minHeight = 48.dp)
+                            .testTag("calendar_option_${calendar.storedValue}"),
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+            Text(
+                text = stringResource(
+                    R.string.calendar_date_preview,
+                    NagikuraDates.format(
+                        LocalDate.now(),
+                        selectedCalendar,
+                        selectedLanguage,
+                        systemLocales,
+                    ),
+                ),
+                modifier = Modifier.testTag("calendar_date_preview"),
+            )
         }
     }
 }
+
+@Composable
+private fun calendarLabel(calendar: AppCalendar): String = stringResource(
+    when (calendar) {
+        AppCalendar.JALALI -> R.string.calendar_jalali
+        AppCalendar.GREGORIAN -> R.string.calendar_gregorian
+    },
+)
 
 @Composable
 private fun languageLabel(language: AppLanguage): String = stringResource(
