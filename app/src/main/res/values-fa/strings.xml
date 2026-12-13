@@ -213,4 +213,12 @@
     <string name="report_uncategorized">بدون دسته‌بندی</string>
     <string name="report_unknown_category">دسته‌بندی نامشخص</string>
     <string name="report_unknown_account">حساب نامشخص</string>
+    <string name="tab_activity">تراکنش‌ها</string>
+    <string name="choose_section">انتخاب بخش</string>
+    <string name="preferences_title">ترجیحات</string>
+    <string name="view_accounts">مشاهده حساب‌ها</string>
+    <string name="settings_privacy">حریم خصوصی و داده‌ها</string>
+    <string name="filters_title">فیلترها</string>
+    <string name="hide_filters">پنهان کردن فیلترها</string>
+    <string name="active_filters">فیلترها (%1$s)</string>
 </resources>

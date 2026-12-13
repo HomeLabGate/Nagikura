@@ -8,11 +8,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,6 +36,9 @@ import app.nagikura.design.NkButton
 import app.nagikura.design.NkCard
 import app.nagikura.design.NkEmptyState
 import app.nagikura.design.NkListRow
+import app.nagikura.design.NkSectionMenu
+import app.nagikura.design.NkRouteFade
+import app.nagikura.design.NkSpacing
 import app.nagikura.design.NkSectionTitle
 import app.nagikura.design.NkTextField
 import app.nagikura.finance.FinanceLogic
@@ -68,11 +74,31 @@ fun PlanScreen(
     glassMode: GlassMode,
     viewModel: FinanceViewModel,
 ) {
-    ScreenColumn {
-        BudgetsSection(env, state, glassMode, viewModel)
-        RecurringSection(env, state, glassMode, viewModel)
-        GoalsSection(env, state, glassMode, viewModel)
-        Spacer(modifier = Modifier.height(72.dp))
+    var section by rememberSaveable { mutableStateOf("budgets") }
+    Column {
+        Box(Modifier.padding(horizontal = NkSpacing.screenHorizontal.dp)) {
+            NkSectionMenu(
+                label = stringResource(R.string.choose_section),
+                options = listOf(
+                    "budgets" to stringResource(R.string.budgets_title),
+                    "bills" to stringResource(R.string.recurring_title),
+                    "goals" to stringResource(R.string.goals_title),
+                ),
+                selectedId = section,
+                onSelect = { section = it },
+            )
+        }
+        key(section) {
+            NkRouteFade {
+                ScreenColumn {
+                    when (section) {
+                        "bills" -> RecurringSection(env, state, glassMode, viewModel)
+                        "goals" -> GoalsSection(env, state, glassMode, viewModel)
+                        else -> BudgetsSection(env, state, glassMode, viewModel)
+                    }
+                }
+            }
+        }
     }
 }
 

@@ -213,4 +213,12 @@
     <string name="report_uncategorized">Uncategorized</string>
     <string name="report_unknown_category">Unknown category</string>
     <string name="report_unknown_account">Unknown account</string>
+    <string name="tab_activity">Activity</string>
+    <string name="choose_section">Choose section</string>
+    <string name="preferences_title">Preferences</string>
+    <string name="view_accounts">View accounts</string>
+    <string name="settings_privacy">Privacy and data</string>
+    <string name="filters_title">Filters</string>
+    <string name="hide_filters">Hide filters</string>
+    <string name="active_filters">Filters (%1$s)</string>
 </resources>

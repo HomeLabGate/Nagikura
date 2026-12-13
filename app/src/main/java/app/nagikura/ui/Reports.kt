@@ -27,10 +27,16 @@ import app.nagikura.design.NkSectionTitle
 import app.nagikura.design.NkTextField
 import app.nagikura.finance.FinanceLogic
 import app.nagikura.finance.FinanceState
+import app.nagikura.design.NkSectionMenu
 import java.time.LocalDate
 
 @Composable
-fun ReportsSection(env: UiEnv, state: FinanceState, today: LocalDate = LocalDate.now()) {
+fun ReportsSection(
+    env: UiEnv,
+    state: FinanceState,
+    today: LocalDate = LocalDate.now(),
+    showTitle: Boolean = true,
+) {
     val tokens = LocalNkTokens.current
     val currencies = remember(state.accounts, state.transactions) {
         (state.accounts.map { it.currency } + state.transactions.map { it.currency })
@@ -50,19 +56,15 @@ fun ReportsSection(env: UiEnv, state: FinanceState, today: LocalDate = LocalDate
     val from = env.parseDate(fromText)?.toEpochDay()
     val to = env.parseDate(toText)?.toEpochDay()
 
-    NkSectionTitle(stringResource(R.string.reports_title))
+    if (showTitle) NkSectionTitle(stringResource(R.string.reports_title))
     if (currency == null) {
         NkEmptyState(stringResource(R.string.report_empty_period))
         return
     }
     NkCard {
         Column(verticalArrangement = Arrangement.spacedBy(ReportSpacing.gap)) {
-            Text(
-                text = stringResource(R.string.report_currency),
-                style = MaterialTheme.typography.labelLarge,
-                color = tokens.textSecondary,
-            )
-            ChipSelector(
+            NkSectionMenu(
+                label = stringResource(R.string.report_currency),
                 options = currencies.map { it to it },
                 selectedId = currency,
                 onSelect = { preferredCurrency = it },

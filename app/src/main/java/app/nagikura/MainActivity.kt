@@ -5,13 +5,17 @@ package app.nagikura
 import android.os.Bundle
 import android.os.PowerManager
 import android.view.WindowManager
-import androidx.activity.ComponentActivity
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,6 +25,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -38,6 +45,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -55,6 +63,7 @@ import app.nagikura.design.NkPalettes
 import app.nagikura.design.NkTextField
 import app.nagikura.design.NkTheme
 import app.nagikura.design.glassMode
+import app.nagikura.design.NkRouteFade
 import app.nagikura.finance.FinanceViewModel
 import app.nagikura.finance.FinanceViewModelFactory
 import app.nagikura.intro.IntroScreen
@@ -66,10 +75,11 @@ import app.nagikura.lock.LockTiming
 import app.nagikura.lock.PinHasher
 import app.nagikura.reminders.ReminderScheduler
 import app.nagikura.settings.AppSettings
-import app.nagikura.ui.AccountsScreen
 import app.nagikura.ui.HomeScreen
 import app.nagikura.ui.MoreScreen
 import app.nagikura.ui.PlanScreen
+import app.nagikura.ui.ReportsSection
+import app.nagikura.ui.ScreenColumn
 import app.nagikura.ui.TransactionsScreen
 import app.nagikura.ui.UiEnv
 import kotlinx.coroutines.launch
@@ -77,6 +87,7 @@ import kotlinx.coroutines.launch
 class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         val container = (application as NagikuraApplication).container
         val systemLocales = List(resources.configuration.locales.size()) { index ->
             resources.configuration.locales[index]
@@ -119,10 +130,17 @@ private fun NagikuraRoot(
     CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
         NkTheme(palette = palette, appearance = settings.appearance) {
             val tokens = LocalNkTokens.current
+            SideEffect {
+                val window = activity.window
+                val controller = WindowCompat.getInsetsController(window, window.decorView)
+                controller.isAppearanceLightStatusBars = !tokens.dark
+                controller.isAppearanceLightNavigationBars = !tokens.dark
+            }
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(tokens.background),
+                    .background(tokens.background)
+                    .windowInsetsPadding(WindowInsets.safeDrawing),
             ) {
                 val financeDao = dao
                 if (financeDao == null || settingsOrNull == null) {
@@ -177,8 +195,10 @@ private fun NagikuraContent(
         context.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true
     }
     val mode: GlassMode = glassMode(settings.reducedTransparency, batterySaver)
-    var tab by remember { mutableStateOf("home") }
-    var showAddTransaction by remember { mutableStateOf(false) }
+    var tab by rememberSaveable { mutableStateOf("home") }
+    var moreSection by rememberSaveable { mutableStateOf("accounts") }
+    var showAddTransaction by rememberSaveable { mutableStateOf(false) }
+    val tabState = rememberSaveableStateHolder()
     var replayIntro by remember { mutableStateOf(false) }
     var unlocked by remember { mutableStateOf(false) }
     var lastBackgroundAt by remember { mutableLongStateOf(0L) }
@@ -221,6 +241,13 @@ private fun NagikuraContent(
         alreadyUnlockedThisSession = unlocked,
     )
     when {
+        locked -> {
+            LockScreen(
+                settings = settings,
+                activity = activity,
+                onUnlocked = { unlocked = true },
+            )
+        }
         shouldShowIntro(settings.introSeen, replayIntro) -> {
             IntroScreen(
                 onFinished = {
@@ -231,73 +258,74 @@ private fun NagikuraContent(
                 },
             )
         }
-        locked -> {
-            LockScreen(
-                settings = settings,
-                activity = activity,
-                onUnlocked = { unlocked = true },
-            )
-        }
         else -> {
+            val items = listOf(
+                DockItem("home", stringResource(R.string.tab_home), R.drawable.nav_home),
+                DockItem(
+                    "transactions", stringResource(R.string.tab_activity), R.drawable.nav_activity,
+                ),
+                DockItem("plan", stringResource(R.string.tab_plan), R.drawable.nav_plan),
+                DockItem("reports", stringResource(R.string.reports_title), R.drawable.nav_reports),
+                DockItem("more", stringResource(R.string.tab_more), R.drawable.nav_more),
+            )
+            BackHandler(tab != "home") { tab = "home" }
             Column(modifier = Modifier.fillMaxSize()) {
                 NkGlassTopBar(
-                    title = stringResource(R.string.app_name),
+                    title = if (tab == "home") stringResource(R.string.app_name)
+                    else items.first { it.id == tab }.label,
                     mode = mode,
+                    modifier = Modifier.testTag("app_header"),
                 )
                 Box(modifier = Modifier.weight(1f)) {
-                    when (tab) {
-                        "home" -> HomeScreen(
-                            env = env,
-                            state = state,
-                            glassMode = mode,
-                            viewModel = financeViewModel,
-                            onAddTransaction = {
-                                showAddTransaction = true
-                                tab = "transactions"
-                            },
-                        )
-                        "transactions" -> TransactionsScreen(
-                            env = env,
-                            state = state,
-                            glassMode = mode,
-                            viewModel = financeViewModel,
-                            showAddForm = showAddTransaction,
-                            onAddFormShown = { showAddTransaction = false },
-                        )
-                        "accounts" -> AccountsScreen(env, state, mode, financeViewModel)
-                        "plan" -> PlanScreen(env, state, mode, financeViewModel)
-                        else -> MoreScreen(
-                            env = env,
-                            state = state,
-                            glassMode = mode,
-                            viewModel = financeViewModel,
-                            settings = settings,
-                            onSettingsChange = onSettingsChange,
-                            selectedLanguage = selectedLanguage,
-                            onLanguageSelected = onLanguageSelected,
-                            selectedCalendar = selectedCalendar,
-                            onCalendarSelected = onCalendarSelected,
-                            onReplayIntro = { replayIntro = true },
-                            dao = dao,
-                            container = container,
-                        )
+                    tabState.SaveableStateProvider(tab) {
+                        NkRouteFade {
+                            when (tab) {
+                                "home" -> HomeScreen(
+                                    env = env,
+                                    state = state,
+                                    onAddTransaction = {
+                                        showAddTransaction = true
+                                        tab = "transactions"
+                                    },
+                                    onAccounts = {
+                                        moreSection = "accounts"
+                                        tab = "more"
+                                    },
+                                )
+                                "transactions" -> TransactionsScreen(
+                                    env = env,
+                                    state = state,
+                                    glassMode = mode,
+                                    viewModel = financeViewModel,
+                                    showAddForm = showAddTransaction,
+                                    onAddFormShown = { showAddTransaction = false },
+                                )
+                                "plan" -> PlanScreen(env, state, mode, financeViewModel)
+                                "reports" -> ScreenColumn {
+                                    ReportsSection(env, state, showTitle = false)
+                                }
+                                else -> MoreScreen(
+                                    env = env,
+                                    state = state,
+                                    glassMode = mode,
+                                    viewModel = financeViewModel,
+                                    settings = settings,
+                                    onSettingsChange = onSettingsChange,
+                                    selectedLanguage = selectedLanguage,
+                                    onLanguageSelected = onLanguageSelected,
+                                    selectedCalendar = selectedCalendar,
+                                    onCalendarSelected = onCalendarSelected,
+                                    onReplayIntro = { replayIntro = true },
+                                    dao = dao,
+                                    container = container,
+                                    section = moreSection,
+                                    onSection = { moreSection = it },
+                                )
+                            }
+                        }
                     }
                 }
-                NkGlassDock(
-                    items = listOf(
-                        DockItem("home", stringResource(R.string.tab_home)),
-                        DockItem(
-                            "transactions",
-                            stringResource(R.string.tab_transactions),
-                        ),
-                        DockItem("accounts", stringResource(R.string.tab_accounts)),
-                        DockItem("plan", stringResource(R.string.tab_plan)),
-                        DockItem("more", stringResource(R.string.tab_more)),
-                    ),
-                    selectedId = tab,
-                    mode = mode,
-                    onSelect = { tab = it },
-                )
+                NkGlassDock(items, tab, mode, onSelect = { tab = it })
             }
         }
     }
