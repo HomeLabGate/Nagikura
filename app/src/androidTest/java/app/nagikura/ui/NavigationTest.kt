@@ -8,6 +8,8 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import app.nagikura.design.NkPalettes
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import app.nagikura.MainActivity
@@ -42,8 +44,23 @@ class NavigationTest {
         compose.onNodeWithTag("dock_more").performClick()
         compose.onNodeWithTag("more_overview").assertIsDisplayed()
         compose.onNodeWithTag("more_categories").performClick()
-        assertMenuFits("more_section_menu")
-        compose.onNodeWithTag("section_option_overview").performClick()
+        compose.onNodeWithTag("more_body_categories").assertIsDisplayed()
+        compose.onNodeWithTag("more_categories").performClick()
+        compose.onNodeWithTag("more_body_categories").assertDoesNotExist()
+        val page = compose.onNodeWithTag("more_overview")
+        page.performScrollToNode(hasTestTag("more_themes"))
+        compose.onNodeWithTag("more_themes").performClick()
+        val lastTheme = "theme_${NkPalettes.all.last().id}"
+        page.performScrollToNode(hasTestTag(lastTheme))
+        compose.onNodeWithTag(lastTheme).assertIsDisplayed()
+        page.performScrollToNode(hasTestTag("more_about"))
+        compose.onNodeWithTag("more_about").performClick()
+        page.performScrollToNode(hasTestTag("more_body_about"))
+        compose.onNodeWithTag("more_body_about").assertIsDisplayed()
+        page.performScrollToNode(hasTestTag("more_themes"))
+        compose.onNodeWithTag("more_themes").performClick()
+        compose.onNodeWithTag(lastTheme).assertDoesNotExist()
+        page.performScrollToNode(hasTestTag("more_accounts"))
         compose.onNodeWithTag("more_accounts").performClick()
         compose.onNodeWithTag("add_account").assertIsDisplayed()
         compose.onNodeWithTag("dock_home").performClick()
