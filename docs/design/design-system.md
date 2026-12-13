@@ -216,5 +216,5 @@ Android limits (minSdk 33):
   split into preferences, appearance, privacy/data, and about.
 - Keep actions inside Android's safe drawing area. System notification banners
   and their visibility are still controlled by Android.
-- The first-run card uses the README calligraphy vector; About can replay it.
-  Skipping or reducing system animations does not change access to the app.
+- On a cold start the original README calligraphy writes itself, then stamps the seal.
+  Tap to skip, or replay from About. With system animations off, the ink is already drawn.

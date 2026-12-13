@@ -72,11 +72,10 @@ fun Modifier.glassSurface(
         .border(1.dp, tokens.glassBorder, shape)
 }
 
-/** Glass is only for navigation, floating controls, menus and overlays. */
+/** An inline page title; the dock and overlays carry the glass treatment. */
 @Composable
-fun NkGlassTopBar(
+fun NkTopBar(
     title: String,
-    mode: GlassMode,
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
@@ -84,8 +83,10 @@ fun NkGlassTopBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .glassSurface(mode, radius = 0)
-            .padding(horizontal = NkSpacing.screenHorizontal.dp, vertical = 12.dp),
+            .padding(
+                horizontal = NkSpacing.screenHorizontal.dp,
+                vertical = NkSpacing.screenVertical.dp,
+            ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
@@ -93,6 +94,8 @@ fun NkGlassTopBar(
             text = title,
             color = tokens.textPrimary,
             style = MaterialTheme.typography.headlineSmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
         actions()

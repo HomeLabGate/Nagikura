@@ -196,7 +196,7 @@ fun DesignGallery(mode: GlassMode, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         NkSectionTitle(stringResource(R.string.gallery_title))
-        NkGlassTopBar(title = stringResource(R.string.app_name), mode = mode)
+        NkTopBar(title = stringResource(R.string.app_name))
         NkCard {
             Column {
                 Text(text = stringResource(R.string.gallery_sample), color = tokens.textPrimary)
