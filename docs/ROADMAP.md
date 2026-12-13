@@ -21,7 +21,8 @@ Project skeleton, CI (build, unit tests, lint, privacy check), encrypted databas
 
 ## M2 Accounts and transactions
 
-Accounts (cash, bank card, wallet) in any currency, categories with default sets in both languages, income/expense/transfer, list, search and filters.
+Accounts (cash, bank card, wallet) with a searchable currency picker, including IRT, IRR,
+USD, AZN and custom codes, categories with default sets in both languages, income/expense/transfer, list, search and filters.
 
 - [x] [009 Accounts: cash, bank card, wallet, any currency](../tasks/009-accounts.md)
 - [x] [010 Categories with default sets in both languages](../tasks/010-categories.md)
@@ -45,7 +46,8 @@ Recurring bills and subscriptions with reminders, and savings goals.
 
 ## M5 Debts, loans and splitting
 
-Debts, loans, installments, and splitting with friends (local contacts only, who owes whom).
+Record **I borrowed** or **I lent**, mark partial repayments, and review what is still owed
+separately by currency. Installments are optional, and split contacts stay local.
 
 - [x] [018 Debts, loans and installments](../tasks/018-debts.md)
 - [x] [019 Splitting costs with friends](../tasks/019-splitting.md)
@@ -53,7 +55,9 @@ Debts, loans, installments, and splitting with friends (local contacts only, who
 ## M6 Reports and charts
 
 Reports show period cash flow, a selectable month comparison, and category and account
-breakdowns in one currency at a time. Transfers do not count as income or expenses.
+breakdowns in one currency at a time. Transfers and tracked loans do not count as
+income or expenses. Reports show open loan balances separately from the chosen
+period and do not calculate tax.
 
 - [x] [020 Report data by month, category and account](../tasks/020-reports-data.md)
 - [x] [021 Report charts](../tasks/021-charts.md)

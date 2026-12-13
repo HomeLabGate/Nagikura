@@ -161,20 +161,9 @@ class FinanceViewModel(private val dao: FinanceDao) : ViewModel() {
     }
 
     fun recordDebtPayment(debt: DebtEntity, amountMinor: Long) = viewModelScope.launch {
-        val paidInstallments = if (debt.installmentAmountMinor > 0) {
-            minOf(
-                debt.installmentCount,
-                ((debt.paidMinor + amountMinor) / debt.installmentAmountMinor).toInt(),
-            )
-        } else {
-            debt.paidInstallments
+        if (FinanceLogic.debtPaymentFits(debt, amountMinor)) {
+            dao.recordDebtPayment(debt.id, amountMinor)
         }
-        dao.updateDebt(
-            debt.copy(
-                paidMinor = debt.paidMinor + amountMinor,
-                paidInstallments = paidInstallments,
-            ),
-        )
     }
 
     fun deleteDebt(debt: DebtEntity) = viewModelScope.launch { dao.deleteDebt(debt) }

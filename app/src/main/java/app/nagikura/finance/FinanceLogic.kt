@@ -192,6 +192,21 @@ object FinanceLogic {
     fun goalProgress(goal: GoalEntity): Float =
         progressFraction(goal.savedMinor, goal.targetMinor)
 
+    data class LoanBalances(val toRepay: Long = 0, val toReceive: Long = 0)
+
+    fun loanBalances(debts: List<DebtEntity>): Map<String, LoanBalances> =
+        debts.filter { debtRemaining(it) > 0 && it.direction in listOf("I_OWE", "OWES_ME") }
+            .groupBy { it.currency }
+            .mapValues { (_, rows) ->
+                LoanBalances(
+                    rows.filter { it.direction == "I_OWE" }.sumOf(::debtRemaining),
+                    rows.filter { it.direction == "OWES_ME" }.sumOf(::debtRemaining),
+                )
+            }
+
+    fun debtPaymentFits(debt: DebtEntity, amount: Long): Boolean =
+        amount > 0 && amount <= debtRemaining(debt)
+
     fun debtRemaining(debt: DebtEntity): Long =
         (debt.amountMinor - debt.paidMinor).coerceAtLeast(0)
 

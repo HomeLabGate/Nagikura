@@ -38,8 +38,10 @@ fun ReportsSection(
     showTitle: Boolean = true,
 ) {
     val tokens = LocalNkTokens.current
-    val currencies = remember(state.accounts, state.transactions) {
-        (state.accounts.map { it.currency } + state.transactions.map { it.currency })
+    val balances = remember(state.debts) { FinanceLogic.loanBalances(state.debts) }
+    val currencies = remember(state.accounts, state.transactions, balances) {
+        (state.accounts.map { it.currency } + state.transactions.map { it.currency } +
+            balances.keys)
             .distinct().sorted()
     }
     var preferredCurrency by rememberSaveable { mutableStateOf("") }
@@ -91,6 +93,14 @@ fun ReportsSection(
     }
     val months = remember(state.transactions, currency, env.calendar, from, to) {
         FinanceLogic.reportByMonth(state.transactions, currency, env.calendar, from, to)
+    }
+    balances[currency]?.let { balancesForCurrency ->
+        NkSectionTitle(stringResource(R.string.loan_current_balances))
+        LoanBalanceCard(env, currency, balancesForCurrency)
+        Text(
+            stringResource(R.string.loan_balances_not_period),
+            style = MaterialTheme.typography.bodySmall, color = tokens.textSecondary,
+        )
     }
     if (months.isEmpty()) {
         NkEmptyState(stringResource(R.string.report_empty_period))

@@ -222,7 +222,7 @@ private fun BudgetForm(
     var categoryId by remember {
         mutableStateOf(existing?.categoryId ?: expenseCategories.firstOrNull()?.id)
     }
-    var currency by remember { mutableStateOf(existing?.currency ?: "IRR") }
+    var currency by remember { mutableStateOf(existing?.currency ?: env.defaultCurrency()) }
     var limit by remember {
         mutableStateOf(
             existing?.let { Money.minorToPlain(it.monthlyLimitMinor, it.currency) } ?: "",
@@ -277,7 +277,7 @@ private fun BudgetForm(
             selectedId = categoryId?.toString(),
             onSelect = { categoryId = it.toLongOrNull() },
         )
-        NkTextField(currency, { currency = it }, stringResource(R.string.currency))
+        CurrencyPicker(env, glassMode, currency, { currency = it })
         NkTextField(
             limit,
             { limit = it },
@@ -599,7 +599,7 @@ private fun GoalForm(
             existing?.let { Money.minorToPlain(it.targetMinor, it.currency) } ?: "",
         )
     }
-    var currency by remember { mutableStateOf(existing?.currency ?: "IRR") }
+    var currency by remember { mutableStateOf(existing?.currency ?: env.defaultCurrency()) }
     var accountId by remember { mutableStateOf(existing?.accountId) }
     var targetDate by remember {
         mutableStateOf(
@@ -644,7 +644,7 @@ private fun GoalForm(
             stringResource(R.string.target_amount),
             keyboardType = KeyboardType.Decimal,
         )
-        NkTextField(currency, { currency = it }, stringResource(R.string.currency))
+        CurrencyPicker(env, glassMode, currency, { currency = it })
         NkSectionTitle(stringResource(R.string.linked_account))
         ChipSelector(
             options = listOf("none" to stringResource(R.string.none)) +

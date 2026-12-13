@@ -15,6 +15,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -45,32 +46,51 @@ fun DebtsSection(
     viewModel: FinanceViewModel,
 ) {
     val tokens = LocalNkTokens.current
-    var adding by remember { mutableStateOf(false) }
+    var adding by rememberSaveable { mutableStateOf<String?>(null) }
     var editing by remember { mutableStateOf<DebtEntity?>(null) }
     NkSectionTitle(stringResource(R.string.debts_title))
-    NkButton(
-        text = stringResource(R.string.add_debt),
-        onClick = { adding = true },
-        modifier = Modifier.fillMaxWidth(),
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        NkButton(
+            text = stringResource(R.string.i_borrowed),
+            onClick = { adding = "I_OWE" },
+            modifier = Modifier.weight(1f),
+        )
+        NkButton(
+            text = stringResource(R.string.i_lent),
+            onClick = { adding = "OWES_ME" },
+            primary = false,
+            modifier = Modifier.weight(1f),
+        )
+    }
+    Text(
+        stringResource(R.string.loan_tracker_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = tokens.textSecondary,
     )
-    if (state.debts.isEmpty()) NkEmptyState(stringResource(R.string.empty_list))
-    state.debts.forEach { debt ->
+    if (state.debts.isEmpty()) NkEmptyState(stringResource(R.string.empty_loans))
+    FinanceLogic.loanBalances(state.debts).toSortedMap().forEach { (code, totals) ->
+        LoanBalanceCard(env, code, totals)
+    }
+    state.debts.sortedBy { FinanceLogic.debtRemaining(it) == 0L }.forEach { debt ->
         val remaining = FinanceLogic.debtRemaining(debt)
         NkCard(onClick = { editing = debt }) {
             Column {
                 Text(text = debt.person, color = tokens.textPrimary)
                 Text(
                     text = stringResource(
-                        if (debt.direction == "I_OWE") R.string.i_owe else R.string.owes_me,
+                        if (debt.direction == "I_OWE") R.string.i_borrowed else R.string.i_lent,
                     ) + " · " + env.date(LocalDate.ofEpochDay(debt.startEpochDay)),
                     style = MaterialTheme.typography.bodySmall,
                     color = tokens.textSecondary,
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = stringResource(R.string.remaining) + ": " +
-                        env.money(remaining, debt.currency) + " / " +
-                        env.money(debt.amountMinor, debt.currency),
+                    text = if (remaining == 0L) stringResource(R.string.loan_settled) else
+                        stringResource(
+                            R.string.loan_amount_remaining,
+                            env.money(remaining, debt.currency),
+                            env.money(debt.amountMinor, debt.currency),
+                        ),
                     color = if (remaining == 0L) tokens.success else tokens.textPrimary,
                 )
                 if (debt.installmentCount > 0) {
@@ -103,10 +123,10 @@ fun DebtsSection(
             }
         }
     }
-    if (adding) {
-        DebtForm(env, glassMode, null, onDismiss = { adding = false }) { debt ->
+    adding?.let { direction ->
+        DebtForm(env, glassMode, null, direction, onDismiss = { adding = null }) { debt ->
             viewModel.saveDebt(debt)
-            adding = false
+            adding = null
         }
     }
     editing?.let { debt ->
@@ -114,6 +134,7 @@ fun DebtsSection(
             env = env,
             glassMode = glassMode,
             existing = debt,
+            initialDirection = debt.direction,
             onDismiss = { editing = null },
             onRecordPayment = { amount ->
                 viewModel.recordDebtPayment(debt, amount)
@@ -135,19 +156,26 @@ private fun DebtForm(
     env: UiEnv,
     glassMode: GlassMode,
     existing: DebtEntity?,
+    initialDirection: String,
     onDismiss: () -> Unit,
     onRecordPayment: ((Long) -> Unit)? = null,
     onDelete: (() -> Unit)? = null,
     onSave: (DebtEntity) -> Unit,
 ) {
     var person by remember { mutableStateOf(existing?.person ?: "") }
-    var direction by remember { mutableStateOf(existing?.direction ?: "I_OWE") }
+    val direction = initialDirection
+    val recordedPaid = existing?.paidMinor ?: 0L
+    var installmentsExpanded by rememberSaveable {
+        mutableStateOf((existing?.installmentCount ?: 0) > 0)
+    }
+    var confirmingDelete by rememberSaveable { mutableStateOf(false) }
+    var paymentError by remember { mutableStateOf(false) }
     var amount by remember {
         mutableStateOf(
             existing?.let { Money.minorToPlain(it.amountMinor, it.currency) } ?: "",
         )
     }
-    var currency by remember { mutableStateOf(existing?.currency ?: "IRR") }
+    var currency by remember { mutableStateOf(existing?.currency ?: env.defaultCurrency()) }
     var dateText by remember {
         mutableStateOf(
             env.dateNumeric(
@@ -167,7 +195,9 @@ private fun DebtForm(
     var payment by remember { mutableStateOf("") }
     var error by remember { mutableStateOf(false) }
     FormDialog(
-        title = stringResource(R.string.add_debt),
+        title = stringResource(
+            if (direction == "I_OWE") R.string.i_borrowed else R.string.i_lent,
+        ),
         glassMode = glassMode,
         onDismiss = onDismiss,
         errorText = if (error) stringResource(R.string.invalid_input) else null,
@@ -175,19 +205,20 @@ private fun DebtForm(
             val code = currency.trim().uppercase()
             val amountMinor = Money.parseToMinor(amount, code)
             val date = env.parseDate(dateText)
-            val count = if (installmentCount.isBlank()) {
+            val count = if (!installmentsExpanded || installmentCount.isBlank()) {
                 0
             } else {
                 Money.normalizeDigits(installmentCount).toIntOrNull() ?: -1
             }
-            val each = if (installmentAmount.isBlank()) {
+            val each = if (!installmentsExpanded || installmentAmount.isBlank()) {
                 0L
             } else {
                 Money.parseToMinor(installmentAmount, code) ?: -1L
             }
             if (person.isBlank() || !Money.isValidCurrency(code) ||
                 amountMinor == null || amountMinor <= 0 || date == null ||
-                count < 0 || each < 0
+                amountMinor < recordedPaid || count < 0 || each < 0 ||
+                ((count > 0) != (each > 0))
             ) {
                 error = true
             } else {
@@ -197,26 +228,25 @@ private fun DebtForm(
                         person = person.trim(),
                         direction = direction,
                         amountMinor = amountMinor,
-                        paidMinor = existing?.paidMinor ?: 0,
+                        paidMinor = recordedPaid,
                         currency = code,
                         startEpochDay = date.toEpochDay(),
                         installmentCount = count,
                         installmentAmountMinor = each,
-                        paidInstallments = existing?.paidInstallments ?: 0,
+                        paidInstallments = if (each > 0) {
+                            minOf(count.toLong(), recordedPaid / each).toInt()
+                        } else 0,
                         calendar = env.calendar.storedValue,
                     ),
                 )
             }
         },
     ) {
-        NkTextField(person, { person = it }, stringResource(R.string.person))
-        ChipSelector(
-            options = listOf(
-                "I_OWE" to stringResource(R.string.i_owe),
-                "OWES_ME" to stringResource(R.string.owes_me),
+        NkTextField(
+            person, { person = it },
+            stringResource(
+                if (direction == "I_OWE") R.string.borrowed_from else R.string.lent_to,
             ),
-            selectedId = direction,
-            onSelect = { direction = it },
         )
         NkTextField(
             amount,
@@ -224,10 +254,18 @@ private fun DebtForm(
             stringResource(R.string.amount),
             keyboardType = KeyboardType.Decimal,
         )
-        NkTextField(currency, { currency = it }, stringResource(R.string.currency))
+        CurrencyPicker(env, glassMode, currency, { currency = it }, enabled = recordedPaid == 0L)
         NkTextField(dateText, { dateText = it }, stringResource(R.string.date))
-        NkSectionTitle(stringResource(R.string.installments))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        NkButton(
+            text = stringResource(
+                if (installmentsExpanded) R.string.loan_hide_installments
+                else R.string.loan_add_installments,
+            ),
+            onClick = { installmentsExpanded = !installmentsExpanded },
+            primary = false,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (installmentsExpanded) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             NkTextField(
                 installmentCount,
                 { installmentCount = it },
@@ -243,10 +281,12 @@ private fun DebtForm(
                 modifier = Modifier.weight(1f),
             )
         }
-        if (onRecordPayment != null && existing != null) {
+        if (onRecordPayment != null && existing != null &&
+            FinanceLogic.debtRemaining(existing) > 0
+        ) {
             NkTextField(
                 payment,
-                { payment = it },
+                { payment = it; paymentError = false },
                 stringResource(R.string.record_payment),
                 keyboardType = KeyboardType.Decimal,
             )
@@ -254,21 +294,39 @@ private fun DebtForm(
                 text = stringResource(R.string.record_payment),
                 onClick = {
                     val parsed = Money.parseToMinor(payment, existing.currency)
-                    if (parsed == null || parsed <= 0) error = true else onRecordPayment(parsed)
+                    if (parsed == null || !FinanceLogic.debtPaymentFits(existing, parsed)) {
+                        paymentError = true
+                    } else {
+                        onRecordPayment(parsed)
+                    }
                 },
                 primary = false,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
+        if (paymentError) {
+            Text(
+                stringResource(R.string.loan_payment_invalid),
+                color = LocalNkTokens.current.danger,
+            )
+        }
         if (onDelete != null) {
             NkButton(
                 text = stringResource(R.string.delete),
-                onClick = onDelete,
+                onClick = { confirmingDelete = true },
                 primary = false,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
     }
+    if (confirmingDelete && onDelete != null) {
+        ConfirmDialog(
+            text = stringResource(R.string.loan_delete_confirm),
+            onDismiss = { confirmingDelete = false },
+            onConfirm = { confirmingDelete = false; onDelete() },
+        )
+    }
+
 }
 
 @Composable
@@ -380,7 +438,7 @@ private fun SplitForm(
 ) {
     var title by remember { mutableStateOf("") }
     var total by remember { mutableStateOf("") }
-    var currency by remember { mutableStateOf("IRR") }
+    var currency by remember { mutableStateOf(env.defaultCurrency()) }
     var payerId by remember { mutableStateOf(state.people.firstOrNull()?.id) }
     var mode by remember { mutableStateOf("EQUAL") }
     val participants = remember { mutableStateMapOf<Long, Boolean>() }
@@ -438,7 +496,7 @@ private fun SplitForm(
             stringResource(R.string.amount),
             keyboardType = KeyboardType.Decimal,
         )
-        NkTextField(currency, { currency = it }, stringResource(R.string.currency))
+        CurrencyPicker(env, glassMode, currency, { currency = it })
         NkSectionTitle(stringResource(R.string.payer))
         ChipSelector(
             options = state.people.map { it.id.toString() to it.name },

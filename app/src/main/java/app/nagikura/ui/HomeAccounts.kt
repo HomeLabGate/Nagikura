@@ -214,7 +214,7 @@ private fun AccountForm(
 ) {
     var name by remember { mutableStateOf(existing?.name ?: "") }
     var type by remember { mutableStateOf(existing?.type ?: AccountType.CASH.name) }
-    var currency by remember { mutableStateOf(existing?.currency ?: "IRR") }
+    var currency by remember { mutableStateOf(existing?.currency ?: env.defaultCurrency()) }
     var opening by remember {
         mutableStateOf(
             existing?.let { Money.minorToPlain(it.openingBalanceMinor, it.currency) } ?: "0",
@@ -257,7 +257,7 @@ private fun AccountForm(
             selectedId = type,
             onSelect = { type = it },
         )
-        NkTextField(currency, { currency = it }, stringResource(R.string.currency))
+        CurrencyPicker(env, glassMode, currency, { currency = it }, enabled = existing == null)
         NkTextField(
             opening,
             { opening = it },
