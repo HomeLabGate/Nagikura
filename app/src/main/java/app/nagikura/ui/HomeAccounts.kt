@@ -133,7 +133,7 @@ fun HomeScreen(
 }
 
 @Composable
-fun AccountsScreen(
+internal fun AccountsSection(
     env: UiEnv,
     state: FinanceState,
     glassMode: GlassMode,
@@ -141,37 +141,35 @@ fun AccountsScreen(
 ) {
     var editing by remember { mutableStateOf<AccountEntity?>(null) }
     var adding by remember { mutableStateOf(false) }
-    ScreenColumn {
-        NkButton(
-            text = stringResource(R.string.add_account),
-            onClick = { adding = true },
-            modifier = Modifier.fillMaxWidth(),
-            testTag = "add_account",
-            icon = R.drawable.nav_add,
+    NkButton(
+        text = stringResource(R.string.add_account),
+        onClick = { adding = true },
+        modifier = Modifier.fillMaxWidth(),
+        testTag = "add_account",
+        icon = R.drawable.nav_add,
+    )
+    val totals = FinanceLogic.totalsPerCurrency(state.accounts, state.transactions)
+    totals.forEach { (currency, total) ->
+        NkListRow(
+            title = stringResource(R.string.total_balance),
+            subtitle = currency,
+            trailing = env.money(total, currency),
         )
-        val totals = FinanceLogic.totalsPerCurrency(state.accounts, state.transactions)
-        totals.forEach { (currency, total) ->
-            NkListRow(
-                title = stringResource(R.string.total_balance),
-                subtitle = currency,
-                trailing = env.money(total, currency),
-            )
-        }
-        if (state.accounts.isEmpty()) NkEmptyState(stringResource(R.string.empty_list))
-        state.accounts.forEach { account ->
-            val balance = FinanceLogic.accountBalance(account, state.transactions)
-            NkListRow(
-                title = account.name,
-                subtitle = accountTypeLabel(account.type) +
-                    if (account.archived) {
-                        " · " + stringResource(R.string.archived)
-                    } else {
-                        ""
-                    },
-                trailing = env.money(balance, account.currency),
-                onClick = { editing = account },
-            )
-        }
+    }
+    if (state.accounts.isEmpty()) NkEmptyState(stringResource(R.string.empty_list))
+    state.accounts.forEach { account ->
+        val balance = FinanceLogic.accountBalance(account, state.transactions)
+        NkListRow(
+            title = account.name,
+            subtitle = accountTypeLabel(account.type) +
+                if (account.archived) {
+                    " · " + stringResource(R.string.archived)
+                } else {
+                    ""
+                },
+            trailing = env.money(balance, account.currency),
+            onClick = { editing = account },
+        )
     }
     if (adding) {
         AccountForm(env, glassMode, null, onDismiss = { adding = false }) { account ->

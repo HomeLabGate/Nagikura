@@ -42,6 +42,7 @@ class DockMotionTest {
         }
         val green = palette.tokens(dark = true).highlight.toArgb()
         val initial = centerOfPill(green)
+        assertCapsuleShape(green)
         compose.mainClock.autoAdvance = false
         compose.runOnIdle { selected.value = "reports" }
         compose.mainClock.advanceTimeBy(96)
@@ -49,6 +50,20 @@ class DockMotionTest {
         compose.mainClock.advanceTimeBy(600)
         val landed = centerOfPill(green)
         assertTrue("pill should move across the gap", moving > initial && moving < landed)
+    }
+
+    private fun assertCapsuleShape(color: Int) {
+        val pixels = compose.onNodeWithTag("glass_dock").captureToImage().toPixelMap()
+        fun widthOfPill(y: Int): Int {
+            val xs = (0 until pixels.width).filter { pixels[it, y].toArgb() == color }
+            return if (xs.isEmpty()) 0 else xs.last() - xs.first() + 1
+        }
+        val rows = (0 until pixels.height).filter { widthOfPill(it) > 0 }
+        assertTrue(rows.isNotEmpty())
+        val height = rows.last() - rows.first() + 1
+        val middle = widthOfPill(rows.first() + height / 2)
+        val top = widthOfPill(rows.first() + height / 10)
+        assertTrue("the pill should visibly taper at its cap", middle - top > height / 4)
     }
 
     private fun centerOfPill(color: Int): Int {

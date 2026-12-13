@@ -145,7 +145,7 @@ fun NkGlassDock(
                     val start = index * (slot + spacing)
                     val x = if (layoutDirection == LayoutDirection.Ltr) start
                     else size.width - slot - start
-                    val radius = NkSpacing.buttonRadius.dp.toPx()
+                    val radius = minOf(slot, size.height) / 2f
                     drawRoundRect(
                         color = tokens.highlight,
                         topLeft = Offset(x, 0f),
@@ -165,7 +165,7 @@ fun NkGlassDock(
                 modifier = Modifier
                     .weight(1f)
                     .defaultMinSize(minHeight = NkSpacing.minTouchTarget.dp)
-                    .clip(RoundedCornerShape(NkSpacing.buttonRadius.dp))
+                    .clip(RoundedCornerShape(percent = 50))
                     .selectable(selected = selected, role = Role.Tab) { onSelect(item.id) }
                     .padding(vertical = 6.dp)
                     .testTag("dock_${item.id}"),
