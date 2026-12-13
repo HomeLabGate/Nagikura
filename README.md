@@ -1,48 +1,62 @@
 <p align="center"><img src="docs/brand/header.jpg" alt="Nagikura 凪蔵, brush calligraphy" width="720"></p>
 
-# Nagikura
+# Nagikura 凪蔵
 
-> **Name.** Nagikura (凪蔵, read *nagikura*) joins the Japanese *nagi* (凪, a calm, windless sea)
-> and *kura* (蔵, the old storehouse where families kept their rice and wealth): a calm storehouse
-> for your money. It is a sibling of Nagisumi (凪墨, "calm sea + black ink"), the owner's Android
-> launcher, and shares its 凪.
+**A quiet, offline ledger for Android.** Track your money without creating an
+account or linking it to a server. The name joins *nagi* (calm water) and *kura*
+(storehouse).
 
-**Nagikura is a personal finance app for Android: money that doesn't stress you out.**
+## What you can do
 
-It is local-first: your data stays on your phone, in an encrypted database. It supports any
-currency, with each currency kept separate, and speaks Persian and English equally, with both the
-Jalali and Gregorian calendars.
+- **Keep a daily ledger.** Track cash, bank cards, and wallets. Record income,
+  expenses, and transfers, then search or filter your history. Balances and
+  reports stay separate by currency.
+- **Plan ahead.** Set monthly budgets and savings goals, schedule local bill
+  reminders, and track debts, installments, and shared expenses.
+- **See where the money went.** Explore monthly cash flow and spending by category
+  or account. Select a month in the chart to see its exact totals.
+- **Make it yours.** Choose English or Persian (with right-to-left layout), Jalali
+  or Gregorian dates, and warm light or true-black OLED themes. Accounts,
+  categories, and settings expand in place on the More tab.
 
-## Status
+## What stays on your device
 
-**Planning done, ready to build.** The owner's decisions are in [docs/DECISIONS.md](docs/DECISIONS.md)
-and the milestones M1 to M8 are in [docs/ROADMAP.md](docs/ROADMAP.md), with one task file per task
-in [tasks/](tasks/README.md). No code yet; M1 starts with the Gradle skeleton.
+Nagikura stores its ledger in a local SQLCipher database. The app has no internet
+permission, account requirement, analytics, or ads. You can enable an app lock,
+create a password-encrypted backup, or export CSV. CSV files are not encrypted;
+share them only if you intend to disclose their contents.
 
-## Documents
+Optional bank SMS import supports selected Iranian bank formats. It reads messages
+on-device only with Android permission and puts recognized entries in a review
+queue. You can use the entire manual ledger without granting SMS access.
 
-| File | What it covers |
-| --- | --- |
-| [AGENTS.md](AGENTS.md) | Rulebook for coding agents and contributors |
-| [docs/VISION.md](docs/VISION.md) | What Nagikura is, its features and principles |
-| [docs/ROADMAP.md](docs/ROADMAP.md) | Milestones M1 to M8 and their tasks |
-| [docs/DECISIONS.md](docs/DECISIONS.md) | Decision log |
-| [docs/brand/brand.md](docs/brand/brand.md) | Logo, app icon and calligraphy, with Android resources |
-| [docs/design/design-system.md](docs/design/design-system.md) | Kakehashi base design, Liquid Glass themes, Compose porting notes |
-| [docs/design/liquid_glass_color_palette_guide.pdf](docs/design/liquid_glass_color_palette_guide.pdf) | The owner's Liquid Glass color palette guide (theme source) |
-| [tasks/README.md](tasks/README.md) | How task files work |
-| [tasks/PROGRESS.md](tasks/PROGRESS.md) | Task checklist (the coding agent's state) |
-| [docs/KICKOFF_PROMPT.md](docs/KICKOFF_PROMPT.md) | Setup and prompt for Kimi in fcc-claude |
+## Build from source
 
-## Build
+Nagikura runs on **Android 13 (API 33) and newer**. To build it, use the included
+Gradle wrapper with JDK 17 and Android SDK Platform 37 (Build Tools 37).
 
-No code yet. After task 001, build with `./gradlew :app:assembleDebug` (JDK 17, Android SDK
-platform 37). See [AGENTS.md](AGENTS.md) section 3.
+```sh
+./gradlew :app:assembleDebug
+./gradlew :app:testDebugUnitTest :app:lintDebug
+./scripts/check-private.sh
+```
+
+The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. On a connected
+test device, run `./gradlew :app:connectedDebugAndroidTest` for the instrumented
+checks. This is an early release; bank SMS parsing is not supported for every bank.
+
+## Contributing
+
+Start with the [roadmap](docs/ROADMAP.md), [design guide](docs/design/design-system.md),
+and [contributor instructions](AGENTS.md). Use only fictional accounts, amounts,
+phone numbers, and messages in issues, patches, and screenshots.
 
 ## License
 
-GPL-3.0-or-later ([LICENSE](LICENSE)). Copyright (C) 2026 Pourya FA.
+Nagikura's source code is licensed under **GNU GPL version 3 or, at your option,
+any later version** ([LICENSE](LICENSE), SPDX: `GPL-3.0-or-later`).
+Copyright (C) 2026 Pourya FA.
 
-- **The name is not.** "Nagikura" (凪蔵), its logo, app icon and calligraphy belong to the owner. A fork
-  must use its own name and branding, must not look official, and must credit this project with a link.
-  See [docs/brand/brand.md](docs/brand/brand.md).
+Dependencies and bundled fonts have their own [license notices](THIRD_PARTY_NOTICES.md).
+The project name, logo, app icon, and calligraphy are reserved branding, not licensed
+as code. See the [branding guide](docs/brand/brand.md) before publishing a fork.

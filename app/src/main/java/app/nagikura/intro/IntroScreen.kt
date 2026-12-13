@@ -3,7 +3,8 @@
 package app.nagikura.intro
 
 import android.provider.Settings
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -11,114 +12,92 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.style.TextAlign
-import app.nagikura.design.KakehashiBase
-import app.nagikura.design.NkSpacing
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.nagikura.R
+import app.nagikura.design.KakehashiBase
 import app.nagikura.design.LocalNkTokens
+import app.nagikura.design.NkSpacing
 import kotlinx.coroutines.delay
-
-/** Whether the intro should show: first launch only, unless replayed from About. */
-fun shouldShowIntro(introSeen: Boolean, replayRequested: Boolean): Boolean =
-    replayRequested || !introSeen
 
 @Composable
 fun IntroScreen(onFinished: () -> Unit) {
     val tokens = LocalNkTokens.current
     val context = LocalContext.current
-    val animationsOff = remember {
+    val reducedMotion = remember {
         Settings.Global.getFloat(
             context.contentResolver,
             Settings.Global.ANIMATOR_DURATION_SCALE,
             1f,
         ) == 0f
     }
-    var visible by remember { mutableStateOf(animationsOff) }
-    val alpha by animateFloatAsState(
-        targetValue = if (visible) 1f else 0f,
-        animationSpec = tween(durationMillis = if (animationsOff) 0 else 360),
-        label = "introFade",
-    )
+    val finished = rememberUpdatedState(onFinished)
+    val ink = remember { Animatable(if (reducedMotion) 1f else 0f) }
     LaunchedEffect(Unit) {
-        visible = true
-        delay(1150)
-        onFinished()
+        if (!reducedMotion) {
+            ink.animateTo(1f, tween(durationMillis = 2550, easing = LinearEasing))
+        }
+        delay(if (reducedMotion) 750L else 450L)
+        finished.value()
     }
-    // The ivory calligraphy uses a dark panel in all themes.
+    val skip = stringResource(R.string.intro_skip_hint)
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(tokens.background)
-            .clickable { onFinished() }
+            .clickable(onClickLabel = skip, onClick = onFinished)
             .testTag("intro_screen"),
         contentAlignment = Alignment.Center,
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier
-                .widthIn(max = 296.dp)
-                .padding(horizontal = NkSpacing.screenHorizontal.dp)
-                .alpha(alpha)
-                .clip(RoundedCornerShape(NkSpacing.cardRadius.dp))
-                .background(tokens.surface)
-                .padding(NkSpacing.screenHorizontal.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.widthIn(max = 320.dp)
+                .padding(horizontal = NkSpacing.screenHorizontal.dp),
         ) {
             Box(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(NkSpacing.buttonRadius.dp))
+                Modifier.clip(RoundedCornerShape(NkSpacing.cardRadius.dp))
                     .background(KakehashiBase.background)
-                    .padding(12.dp),
+                    .padding(14.dp),
             ) {
                 Image(
                     painter = painterResource(R.drawable.ic_nagikura_calligraphy),
                     contentDescription = null,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(112.dp),
+                    modifier = Modifier.fillMaxWidth()
+                        .aspectRatio(360f / 218.37f)
+                        .brushReveal { ink.value }
+                        .testTag("calligraphy_ink"),
                 )
             }
-            Spacer(modifier = Modifier.height(24.dp))
             Text(
                 text = stringResource(R.string.app_name),
-                style = MaterialTheme.typography.headlineLarge,
+                style = MaterialTheme.typography.headlineMedium,
                 color = tokens.textPrimary,
             )
-            Spacer(modifier = Modifier.height(8.dp))
             Text(
-                text = stringResource(R.string.app_tagline),
+                text = skip,
+                style = MaterialTheme.typography.bodySmall,
                 color = tokens.textSecondary,
                 textAlign = TextAlign.Center,
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = stringResource(R.string.intro_skip_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = tokens.textMuted,
             )
         }
     }

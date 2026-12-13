@@ -7,6 +7,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -20,6 +23,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
@@ -33,38 +39,56 @@ fun NkSectionMenu(
     options: List<Pair<String, String>>,
     selectedId: String,
     onSelect: (String) -> Unit,
+    tag: String = "section_menu",
 ) {
     var expanded by remember { mutableStateOf(false) }
+    var anchorWidth by remember { mutableStateOf(0) }
+    val shape = RoundedCornerShape(NkSpacing.buttonRadius.dp)
     val tokens = LocalNkTokens.current
     Box(modifier = Modifier.fillMaxWidth()) {
         OutlinedButton(
             onClick = { expanded = true },
-            modifier = Modifier.fillMaxWidth().testTag("section_menu")
+            modifier = Modifier.fillMaxWidth()
+                .onSizeChanged { anchorWidth = it.width }
+                .testTag(tag)
                 .semantics { contentDescription = label },
+            shape = shape,
+            border = BorderStroke(1.dp, tokens.divider),
         ) {
             Text(
                 options.firstOrNull { it.first == selectedId }?.second ?: label,
                 modifier = Modifier.weight(1f),
                 color = tokens.textPrimary,
             )
-            Icon(painterResource(R.drawable.nav_chevron), null, Modifier.size(18.dp))
+            val rotation = animateFloatAsState(if (expanded) 180f else 0f, label = "menuChevron")
+            Icon(
+                painterResource(R.drawable.nav_chevron), null,
+                Modifier.size(18.dp).graphicsLayer { rotationZ = rotation.value },
+                tint = tokens.textSecondary,
+            )
         }
         DropdownMenu(
-            expanded = expanded,
+            expanded = expanded && anchorWidth > 0,
+            modifier = Modifier.width(with(LocalDensity.current) { anchorWidth.toDp() })
+                .testTag("${tag}_popup"),
+            shape = shape,
             onDismissRequest = { expanded = false },
             containerColor = tokens.surface,
         ) {
             options.forEach { (id, title) ->
+                val active = id == selectedId
                 DropdownMenuItem(
                     text = {
-                        val color = if (id == selectedId) tokens.primary else tokens.textPrimary
+                        val color = if (active) tokens.primary else tokens.textPrimary
                         Text(title, color = color)
                     },
                     onClick = {
                         expanded = false
                         onSelect(id)
                     },
-                    modifier = Modifier.testTag("section_option_$id"),
+                    modifier = Modifier.fillMaxWidth()
+                        .testTag("section_option_$id")
+                        .semantics { selected = active },
                 )
             }
         }

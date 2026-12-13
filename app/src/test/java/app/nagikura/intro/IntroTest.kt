@@ -2,15 +2,16 @@
 // Copyright (C) 2026 Pourya FA
 package app.nagikura.intro
 
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class IntroTest {
     @Test
-    fun `intro shows on first launch and when replayed only`() {
-        assertTrue(shouldShowIntro(introSeen = false, replayRequested = false))
-        assertFalse(shouldShowIntro(introSeen = true, replayRequested = false))
-        assertTrue(shouldShowIntro(introSeen = true, replayRequested = true))
+    fun inkAdvancesOneBrushAtATime() {
+        assertEquals(0f, brushProgress(0f, 0, 4))
+        assertEquals(1f, brushProgress(.375f, 0, 4))
+        assertEquals(.5f, brushProgress(.375f, 1, 4))
+        assertEquals(0f, brushProgress(.375f, 2, 4))
+        assertEquals(1f, brushProgress(1f, 3, 4))
     }
 }

@@ -35,7 +35,6 @@ data class AppSettings(
     val themeId: String = "emerald-capital",
     val appearance: Appearance = Appearance.OLED_DARK,
     val reducedTransparency: Boolean = false,
-    val introSeen: Boolean = false,
     val smsReceiveEnabled: Boolean = false,
     val reminderDaysBefore: Int = 1,
     val lockEnabled: Boolean = false,
@@ -54,7 +53,6 @@ class SettingsRepository internal constructor(context: Context) {
             themeId = prefs[THEME] ?: "emerald-capital",
             appearance = Appearance.fromStored(prefs[APPEARANCE]),
             reducedTransparency = prefs[REDUCED_TRANSPARENCY] ?: false,
-            introSeen = prefs[INTRO_SEEN] ?: false,
             smsReceiveEnabled = prefs[SMS_RECEIVE] ?: false,
             reminderDaysBefore = prefs[REMINDER_DAYS] ?: 1,
             lockEnabled = prefs[LOCK_ENABLED] ?: false,
@@ -70,7 +68,6 @@ class SettingsRepository internal constructor(context: Context) {
                 themeId = prefs[THEME] ?: "emerald-capital",
                 appearance = Appearance.fromStored(prefs[APPEARANCE]),
                 reducedTransparency = prefs[REDUCED_TRANSPARENCY] ?: false,
-                introSeen = prefs[INTRO_SEEN] ?: false,
                 smsReceiveEnabled = prefs[SMS_RECEIVE] ?: false,
                 reminderDaysBefore = prefs[REMINDER_DAYS] ?: 1,
                 lockEnabled = prefs[LOCK_ENABLED] ?: false,
@@ -82,7 +79,6 @@ class SettingsRepository internal constructor(context: Context) {
             prefs[THEME] = next.themeId
             prefs[APPEARANCE] = next.appearance.storedValue
             prefs[REDUCED_TRANSPARENCY] = next.reducedTransparency
-            prefs[INTRO_SEEN] = next.introSeen
             prefs[SMS_RECEIVE] = next.smsReceiveEnabled
             prefs[REMINDER_DAYS] = next.reminderDaysBefore
             prefs[LOCK_ENABLED] = next.lockEnabled
@@ -96,7 +92,6 @@ class SettingsRepository internal constructor(context: Context) {
         private val THEME = stringPreferencesKey("theme_id")
         private val APPEARANCE = stringPreferencesKey("appearance")
         private val REDUCED_TRANSPARENCY = booleanPreferencesKey("reduced_transparency")
-        private val INTRO_SEEN = booleanPreferencesKey("intro_seen")
         private val SMS_RECEIVE = booleanPreferencesKey("sms_receive_enabled")
         private val REMINDER_DAYS = intPreferencesKey("reminder_days_before")
         private val LOCK_ENABLED = booleanPreferencesKey("lock_enabled")

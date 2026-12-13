@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -71,32 +69,8 @@ fun ReducedTransparencyRow(
     }
 }
 
-/** Preview cards, not color dots: surface, button, text hierarchy and swatches. */
 @Composable
-fun ThemePicker(
-    selectedThemeId: String,
-    dark: Boolean,
-    onSelect: (String) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    NkSectionTitle(stringResource(R.string.theme_title))
-    LazyColumn(
-        modifier = modifier.testTag("theme_picker"),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        items(NkPalettes.all, key = { it.id }) { palette ->
-            ThemePreviewCard(
-                palette = palette,
-                dark = dark,
-                selected = palette.id == selectedThemeId,
-                onClick = { onSelect(palette.id) },
-            )
-        }
-    }
-}
-
-@Composable
-private fun ThemePreviewCard(
+internal fun ThemePreviewCard(
     palette: NkPalette,
     dark: Boolean,
     selected: Boolean,
@@ -196,7 +170,7 @@ fun DesignGallery(mode: GlassMode, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         NkSectionTitle(stringResource(R.string.gallery_title))
-        NkGlassTopBar(title = stringResource(R.string.app_name), mode = mode)
+        NkTopBar(title = stringResource(R.string.app_name))
         NkCard {
             Column {
                 Text(text = stringResource(R.string.gallery_sample), color = tokens.textPrimary)

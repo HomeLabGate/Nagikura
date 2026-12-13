@@ -58,7 +58,7 @@ import app.nagikura.design.GlassMode
 import app.nagikura.design.LocalNkTokens
 import app.nagikura.design.NkButton
 import app.nagikura.design.NkGlassDock
-import app.nagikura.design.NkGlassTopBar
+import app.nagikura.design.NkTopBar
 import app.nagikura.design.NkPalettes
 import app.nagikura.design.NkTextField
 import app.nagikura.design.NkTheme
@@ -67,7 +67,6 @@ import app.nagikura.design.NkRouteFade
 import app.nagikura.finance.FinanceViewModel
 import app.nagikura.finance.FinanceViewModelFactory
 import app.nagikura.intro.IntroScreen
-import app.nagikura.intro.shouldShowIntro
 import app.nagikura.language.AppLanguage
 import app.nagikura.language.LanguageViewModel
 import app.nagikura.language.LanguageViewModelFactory
@@ -196,10 +195,11 @@ private fun NagikuraContent(
     }
     val mode: GlassMode = glassMode(settings.reducedTransparency, batterySaver)
     var tab by rememberSaveable { mutableStateOf("home") }
-    var moreSection by rememberSaveable { mutableStateOf("accounts") }
+    var openAccountsInMore by remember { mutableStateOf(false) }
     var showAddTransaction by rememberSaveable { mutableStateOf(false) }
     val tabState = rememberSaveableStateHolder()
-    var replayIntro by remember { mutableStateOf(false) }
+    var startupIntroDone by rememberSaveable { mutableStateOf(false) }
+    var replayIntro by rememberSaveable { mutableStateOf(false) }
     var unlocked by remember { mutableStateOf(false) }
     var lastBackgroundAt by remember { mutableLongStateOf(0L) }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -248,13 +248,11 @@ private fun NagikuraContent(
                 onUnlocked = { unlocked = true },
             )
         }
-        shouldShowIntro(settings.introSeen, replayIntro) -> {
+        !startupIntroDone || replayIntro -> {
             IntroScreen(
                 onFinished = {
+                    startupIntroDone = true
                     replayIntro = false
-                    if (!settings.introSeen) {
-                        onSettingsChange { it.copy(introSeen = true) }
-                    }
                 },
             )
         }
@@ -270,10 +268,9 @@ private fun NagikuraContent(
             )
             BackHandler(tab != "home") { tab = "home" }
             Column(modifier = Modifier.fillMaxSize()) {
-                NkGlassTopBar(
+                NkTopBar(
                     title = if (tab == "home") stringResource(R.string.app_name)
                     else items.first { it.id == tab }.label,
-                    mode = mode,
                     modifier = Modifier.testTag("app_header"),
                 )
                 Box(modifier = Modifier.weight(1f)) {
@@ -288,7 +285,7 @@ private fun NagikuraContent(
                                         tab = "transactions"
                                     },
                                     onAccounts = {
-                                        moreSection = "accounts"
+                                        openAccountsInMore = true
                                         tab = "more"
                                     },
                                 )
@@ -318,8 +315,8 @@ private fun NagikuraContent(
                                     onReplayIntro = { replayIntro = true },
                                     dao = dao,
                                     container = container,
-                                    section = moreSection,
-                                    onSection = { moreSection = it },
+                                    openAccounts = openAccountsInMore,
+                                    onAccountsOpened = { openAccountsInMore = false },
                                 )
                             }
                         }
