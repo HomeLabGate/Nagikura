@@ -34,6 +34,7 @@ import app.nagikura.design.GlassMode
 import app.nagikura.finance.Money
 import app.nagikura.language.AppLanguage
 import java.time.LocalDate
+import java.util.Currency
 import java.util.Locale
 
 /** Language/calendar context every screen formats through. No hand-built date strings. */
@@ -41,7 +42,14 @@ data class UiEnv(
     val language: AppLanguage,
     val calendar: AppCalendar,
     val systemLocales: List<Locale>,
+    val knownCurrencies: Set<String> = emptySet(),
+    val preferredCurrency: String? = null,
 ) {
+    fun defaultCurrency(): String = preferredCurrency ?: systemLocales.firstNotNullOfOrNull {
+        runCatching { Currency.getInstance(it)?.currencyCode }.getOrNull()
+            ?.takeIf(Money::isValidCurrency)
+    } ?: if (language.usesPersian(systemLocales)) "IRR" else "USD"
+
     fun money(minor: Long, currency: String, signed: Boolean = false): String =
         Money.format(minor, currency, language, systemLocales, signed)
 

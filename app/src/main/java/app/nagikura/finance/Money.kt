@@ -8,28 +8,24 @@ import java.util.Locale
 import kotlin.math.abs
 
 /**
- * Money is stored as minor units (Long) per ISO 4217 currency. Currencies are never
+ * Money is stored as minor units (Long) per currency code. Currencies are never
  * converted or mixed; every total is per currency.
  */
 object Money {
     fun fractionDigits(currencyCode: String): Int {
         // The rial's ISO subunit is not used in practice; bank SMS and prices are
         // whole rials, so IRR amounts are stored as whole rials.
-        if (currencyCode.uppercase() == "IRR") return 0
+        if (currencyCode.uppercase(Locale.ROOT) in setOf("IRR", "IRT")) return 0
         return try {
-            Currency.getInstance(currencyCode.uppercase()).defaultFractionDigits
+            Currency.getInstance(currencyCode.uppercase(Locale.ROOT)).defaultFractionDigits
                 .coerceIn(0, 3)
         } catch (e: IllegalArgumentException) {
             2
         }
     }
 
-    fun isValidCurrency(currencyCode: String): Boolean = try {
-        Currency.getInstance(currencyCode.uppercase())
-        currencyCode.length == 3 && currencyCode.all { it.isLetter() }
-    } catch (e: IllegalArgumentException) {
-        false
-    }
+    fun isValidCurrency(currencyCode: String): Boolean =
+        CurrencyCatalog.isCode(currencyCode) && currencyCode.uppercase(Locale.ROOT) != "XXX"
 
     /** Parses typed amounts like "12,500", "۱۲۵۰۰" or "12.50" into minor units. */
     fun parseToMinor(text: String, currencyCode: String): Long? {
@@ -50,7 +46,11 @@ object Money {
         val fraction = fractionText.padEnd(digits, '0').toLongOrNull() ?: 0L
         var scale = 1L
         repeat(digits) { scale *= 10 }
-        val minor = whole * scale + fraction
+        val minor = try {
+            Math.addExact(Math.multiplyExact(whole, scale), fraction)
+        } catch (_: ArithmeticException) {
+            return null
+        }
         return if (negative) -minor else minor
     }
 

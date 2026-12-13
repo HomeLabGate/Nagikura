@@ -67,6 +67,17 @@ interface FinanceDao {
     @Update suspend fun updateDebt(debt: DebtEntity)
     @Delete suspend fun deleteDebt(debt: DebtEntity)
 
+    @Query(
+        """
+        UPDATE debts SET paidMinor = paidMinor + :amountMinor,
+            paidInstallments = CASE WHEN installmentAmountMinor > 0
+                THEN MIN(installmentCount, (paidMinor + :amountMinor) / installmentAmountMinor)
+                ELSE paidInstallments END
+        WHERE id = :id AND :amountMinor > 0 AND :amountMinor <= amountMinor - paidMinor
+        """,
+    )
+    suspend fun recordDebtPayment(id: Long, amountMinor: Long): Int
+
     @Query("SELECT * FROM people ORDER BY name")
     fun people(): Flow<List<PersonEntity>>
 

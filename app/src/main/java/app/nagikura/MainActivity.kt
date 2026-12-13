@@ -189,7 +189,17 @@ private fun NagikuraContent(
         factory = FinanceViewModelFactory(dao),
     )
     val state by financeViewModel.state.collectAsState()
-    val env = UiEnv(selectedLanguage, selectedCalendar, systemLocales)
+    val knownCurrencies = remember(
+        state.accounts, state.budgets, state.goals, state.debts, state.splits,
+    ) {
+        (state.accounts.map { it.currency } + state.budgets.map { it.currency } +
+            state.goals.map { it.currency } + state.debts.map { it.currency } +
+            state.splits.map { it.currency }).toSet()
+    }
+    val env = UiEnv(
+        selectedLanguage, selectedCalendar, systemLocales, knownCurrencies,
+        state.accounts.firstOrNull { !it.archived }?.currency,
+    )
     val batterySaver = remember {
         context.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true
     }

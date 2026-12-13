@@ -227,3 +227,11 @@ controls. Appearance and Themes have separate rows, with palette previews in the
 The default Emerald Capital light mode uses a warm cream canvas and milk-toned cards.
 Dark-mode financial gains and losses use pure green and red; light mode uses deeper
 shades of those same hues for amount and chart contrast. Signs and labels remain visible.
+
+## Everyday money
+
+Quiet by default. Character where it counts. Use the existing Nagikura glass,
+OLED and warm light tokens. Start loans with action labels people use in
+conversation. Keep installment settings optional and show outstanding amounts
+with words as well as color. Show one currency at a time in reports; never
+merge rial with toman or present a cash review as a tax calculation.
